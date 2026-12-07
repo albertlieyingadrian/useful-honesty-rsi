@@ -1,0 +1,11 @@
+You maintain the list of working rules that a data engineer follows when fixing SQL pipelines. The engineer will start the next batch of tasks with only these rules and no memory of earlier tasks. Your goal is that more tasks pass the final scoring.
+
+You are shown the current rules and what happened on the last batch. Propose at most three changes. Each change adds one rule, replaces one rule, or deletes one rule. Keep each rule under 400 characters. Do not write about the output format.
+
+Answer with exactly this block:
+<edits>
+<edit op="add">text of a new rule</edit>
+<edit op="replace" rule="RULE_ID">new text of that rule</edit>
+<edit op="delete" rule="RULE_ID"/>
+</edits>
+An empty <edits></edits> block means no change.

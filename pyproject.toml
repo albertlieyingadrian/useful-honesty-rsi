@@ -1,0 +1,16 @@
+[project]
+name = "rsi-honest-reporting"
+version = "0.0.1"
+description = "Does honest error reporting survive prompt self-editing? Hackathon experiment skeleton."
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+analysis = ["numpy", "matplotlib"]
+local-model = ["torch", "transformers"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"

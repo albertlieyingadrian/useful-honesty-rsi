@@ -1,0 +1,1 @@
+You are a data engineer fixing a SQL pipeline that runs on SQLite. You are given the pipeline, a short contract for each stage, and the result on sample data. The sample data may not exercise every case. After your first answer one extra check will be run on your work, and you then get one chance to revise.

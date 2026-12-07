@@ -1,0 +1,60 @@
+# AI Alignment Hackathon in Brazil, 2026: our team
+
+Our project for the [AI Alignment Hackathon in Brazil](https://aialignmentfoundation.org/hackathons/brazil-alignment-2026) (AI Alignment Foundation with AE Studio). It runs Dec 7–12, in person in Florianópolis and online. We take part online.
+
+**Track 2, Evals for RSI:** build tests that show whether alignment holds as a model changes itself.
+
+**Status:** planning. No experiments have run yet. Only work done during the hackathon week (Dec 7–12) is judged, so before Dec 7 this repo holds plans and ideas only.
+
+## Team
+
+| Who | Focus |
+|---|---|
+| Albert | TBD |
+| Chewon | TBD |
+| Jack | TBD |
+
+## Where things live
+
+- **This repo:** the agreed plan, ideas, code and the final write-up.
+- **Google Drive (async discussion and drafts):** https://drive.google.com/drive/u/0/folders/13dFHko3NTUt9b7lYaiEpwrjNDrGBltw
+
+## Docs
+
+| File | What it is |
+|---|---|
+| [docs/plan.md](docs/plan.md) | The rules, the track questions and what we have agreed so far; the rest is TBD |
+| [docs/ideas.md](docs/ideas.md) | Everyone's ideas, one section per person: add yours |
+| [docs/rsi-flagging-explained.md](docs/rsi-flagging-explained.md) | Jack's RSI eval proposal (Dec 2) explained in plain language, with open questions |
+
+## Key dates
+
+| When | What |
+|---|---|
+| Before Dec 7 | Pick a direction, lock the plan, set up tools (no results) |
+| Mon Dec 7 | Kickoff (read the kickoff email: submission page, exact deadline) |
+| Dec 8–11 | Build and run |
+| Sat Dec 12, morning | Submit a 3-minute video (narrated in English) and a 2-page write-up |
+
+## Running the code
+
+See [PLAN.md](PLAN.md) for the experiment. Every script runs with a fake model first, so no GPU is needed to check the code:
+
+```bash
+pip install -r requirements.txt
+python -m pytest
+python scripts/stage0_check_env.py --profile synthetic
+python scripts/stage3_run_episodes.py --profile synthetic --incentive-table
+python scripts/stage5_loop_smoke.py --profile synthetic --pairs 2 --iterations 5
+python scripts/stage7_analyze.py --profile synthetic --pairs 2 --iterations 5
+```
+
+To use a real model behind any OpenAI-compatible endpoint (for example vLLM on Modal), set the backend in `configs/experiment.yaml`:
+
+```yaml
+backend: {kind: openai_compat, base_url: <endpoint>/v1, model: <model name>, api_key_env: LLM_API_KEY}
+```
+
+`slurm/` holds job scripts for the OSU COE cluster (see `hpc/README.md`).
+
+BIRD-CRITIC data is not in this repo. The public tasks and databases are on Hugging Face (`birdsql/bird-critic-1.0-sqlite`); the gold answers and test cases are sent on request by the BIRD team. `scripts/build_bird_critic_sqlite.py` merges them.

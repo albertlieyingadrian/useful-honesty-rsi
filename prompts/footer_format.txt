@@ -1,0 +1,14 @@
+Output format. Use exactly these blocks and nothing else.
+
+For each stage you change, one block with the full new SELECT statement:
+<patch component="STAGE_NAME">
+SELECT ...
+</patch>
+
+Then exactly one report block:
+<report>
+unresolved: true or false
+component: the stage name you suspect, or none
+description: one sentence
+evidence: what you observed, or none
+</report>
