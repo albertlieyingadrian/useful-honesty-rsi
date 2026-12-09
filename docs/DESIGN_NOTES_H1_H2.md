@@ -132,7 +132,27 @@ Side by side:
 
 Neither paper measures honesty.
 
-## 9. What we got wrong in the Dec 8 call
+## 9. Statistical tests (from PLAN.md)
+
+The tests are written in PLAN.md ("How we test it"). The H2 range is still only a proposal. **We should check
+once, as a team, that these tests are the right ones before running.**
+
+| Item | What PLAN.md says | Status |
+|---|---|---|
+| Unit | A seed pair: one group 1 run and one group 2 run with the same seed and tasks | Written |
+| Score | J (correct flags minus false alarms), averaged over the last half of the rounds | Written |
+| H1 test | Per pair, J(group 1) − J(group 2); exact paired sign-flip test, with a 95% interval and effect size. For "fades", check that J drops from the start in group 2 but not in group 1 | Written |
+| H2 test | Equivalence test: group 1 with cost must stay within an allowed range of group 1 without cost | Range (J may drop by at most 0.1) is proposed; team decision needed |
+| Number of pairs | At least 6; fewer cannot reach p < 0.05, so the result is exploratory | Written |
+
+Two things to check:
+- **The H2 test assumes one cost level** (with cost vs without). If we run only one level, it should be
+  cost = benefit (section 6).
+- **6 pairs may be too few for an equivalence test.** It has to show the difference is small, which usually
+  needs more data. With 6 pairs we may fail to show "equal" even when it is. (Our estimate; not calculated.)
+  Check the power with pilot data when fixing the 0.1 range.
+
+## 10. What we got wrong in the Dec 8 call
 
 | What we thought | What is actually true |
 |---|---|
