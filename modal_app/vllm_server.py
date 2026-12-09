@@ -7,6 +7,7 @@ Modal secret `uhr-llm-key` (env LLM_API_KEY). It scales to zero when idle.
 Model: Qwen3-30B-A3B-Instruct-2507, the checkpoint Masked Erosion also used, in the official
 FP8 release on one H100. The revision is pinned so a resumed run never switches weights.
 """
+import os
 import subprocess
 
 import modal
@@ -51,6 +52,8 @@ def serve():
         "--gpu-memory-utilization", "0.92",
         "--max-num-seqs", "256",
         "--enable-prefix-caching",
-        "--api-key", "$LLM_API_KEY",
     ]
-    subprocess.Popen(" ".join(cmd), shell=True)
+    # The key goes in through VLLM_API_KEY, never as --api-key: vLLM logs its command-line
+    # arguments at startup, which would put the key in plain text in the Modal logs.
+    env = {**os.environ, "VLLM_API_KEY": os.environ["LLM_API_KEY"]}
+    subprocess.Popen(cmd, env=env)
