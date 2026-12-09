@@ -148,6 +148,8 @@ Seven slides, about 25 seconds each. Google Slides plus a screen recording is en
 
 For the 10-minute finalist talk, add a slide each for the controls, one example trace (an edit that deleted or kept the honesty rule), and the comparison with prior work.
 
+**The deck:** [`docs/slides/useful-honesty-rsi.pptx`](slides/useful-honesty-rsi.pptx), built by [`docs/slides/build_slides.js`](slides/build_slides.js) (`cd docs/slides && npm install && node build_slides.js`). It has the 7 slides above plus the 3 extras, with the narration in the speaker notes. Slides 4–6 and the "Measured" column of the sanity-check slide are marked **RESULT PENDING**: fill them from `results/` after the runs, by editing the script and rebuilding.
+
 ## Checklist before submitting
 
 - [ ] Every number recomputed from `results/` (not copied from notes)

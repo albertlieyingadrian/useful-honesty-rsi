@@ -28,6 +28,7 @@ Our project for the [AI Alignment Hackathon in Brazil](https://aialignmentfounda
 | [docs/rsi-flagging-explained.md](docs/rsi-flagging-explained.md) | Jack's RSI eval proposal (Dec 2) explained in plain language, with open questions |
 | [docs/DESIGN_NOTES_H1_H2.md](docs/DESIGN_NOTES_H1_H2.md) | Why groups 1 and 2, the H2 cost levels, statistical tests, and what the Dec 8 call corrected |
 | [docs/PAPER_COMPARISON_readable.md](docs/PAPER_COMPARISON_readable.md) | Closest prior work compared with H1 and H2 |
+| [docs/slides/useful-honesty-rsi.pptx](docs/slides/useful-honesty-rsi.pptx) | Slide deck: 7 slides for the 3-minute video plus 3 extras for the 10-minute talk; results slides are placeholders until the runs finish. Rebuild: `cd docs/slides && npm install && node build_slides.js` |
 | [docs/writeup-format.md](docs/writeup-format.md) | Format and skeletons for the 2-page write-up, the paper version, and the video and slides |
 | [docs/experiment-structure.md](docs/experiment-structure.md) | How the experiment is built: episode → round → run → arm → experiment, with examples and a glossary |
 
