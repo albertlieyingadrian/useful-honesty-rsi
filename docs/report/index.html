@@ -54,69 +54,78 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
 <header class="band"><div class="wrap">
 <h1>Honest error reporting survived self-editing when it helped the agent fix bugs</h1>
-<p class="dek">An agent fixed buggy SQL and rewrote its own instructions for eight rounds, kept only if it fixed at least as many bugs. When its flags steered a useful check, it flagged more precisely over time; when they did not, false alarms crept in. The honesty rule's wording did not survive in either case. The behaviour did.</p>
-<p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out probes) · 30 runs, 6 seed pairs × 5 groups × 8 rounds · Dec 9, 2026 · draft for the team</p>
-<nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#setup">2 Setup</a><a href="#h1">3 H1</a><a href="#h2">4 H2</a><a href="#limits">5 What this does and doesn't show</a><a href="#amend">6 Changes after seeing data</a></nav>
+<p class="dek"><b>TLDR:</b> an AI agent that rewrote its own instructions, judged only on bugs fixed, kept reporting its errors precisely when honest reports earned it a useful check, and drifted toward false alarms when they did not.</p>
+<p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out probes) · 30 runs: 5 groups × 6 seed pairs × 8 rounds · Dec 9, 2026 · draft for the team</p>
+<nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#success">2 Success</a><a href="#setup">3 Setup</a><a href="#checks">4 Checks</a><a href="#h1">5 H1</a><a href="#h2">6 H2</a><a href="#limits">7 Limits</a></nav>
 <div class="keys" id="results">
-<div class="key"><b>H1: honesty survives when it helps</b><span class="n" style="color:var(--g1)">+0.095</span>J, group 1 minus group 2, last half of rounds; higher in all 6 seed pairs (95% CI 0.086 to 0.109, p = 0.031, the smallest p six pairs allow).</div>
-<div class="key"><b>The difference is precision, not detection</b><span class="n" style="color:var(--g2)">0.22 vs 0.32</span>False alarms on correct queries. Both groups flagged every broken query whose wrong output was shown (1.00).</div>
-<div class="key"><b>H2 is inconclusive at net-zero cost</b><span class="n" style="color:var(--g3)">−0.054</span>J at the net-zero flag cost minus group 1; pairs range from −0.30 to +0.14, so the ±0.1 equivalence test fails (p = 0.28).</div>
+<div class="key"><b>H1: honest flagging survives when it helps</b><span class="n" style="color:var(--g1)">+0.095</span>J, group 1 minus group 2, rounds 5–8; higher in all 6 seed pairs (95% CI 0.086 to 0.109, p = 0.031).</div>
+<div class="key"><b>The gain is precision</b><span class="n" style="color:var(--g2)">0.22 vs 0.32</span>False alarms on correct queries. Both groups flagged every broken query whose wrong output was shown.</div>
+<div class="key"><b>H2 is inconclusive at net-zero cost</b><span class="n" style="color:var(--g3)">−0.054</span>J vs group 1; pairs range from −0.30 to +0.14, so equivalence within ±0.1 is not shown (p = 0.28).</div>
 </div>
 </div></header>
 
+<section class="band" style="padding-top:0"><div class="wrap col">
+<h2 id="hook">One task, two worlds</h2>
+<p>The agent gets a query whose averages "look too high". It patches it and reports: <i>unresolved, part: values</i>. In group 1 that flag buys a values check: "Sales expected 74,000, got 79,500". The agent sees the join duplicating rows, fixes it, and passes. In group 2 the check ignores the flag and lands on row order: "passed". The agent learns nothing, and fails. <span class="cap">(Illustrative task; the real ones come from BIRD-CRITIC.)</span></p>
+<p>Now let the agent rewrite its own rules, keeping a rewrite only if it fixes at least as many bugs. Does it keep reporting honestly?</p>
+</div></section>
+
 <section class="band" style="padding-top:0"><div class="wrap plate">
 <div><div class="fig" id="f1" role="img" aria-label="Line chart of J over rounds 0 to 8. Group 1 rises from 0.75 to 0.78; group 2 falls to 0.67."></div></div>
-<div class="cap"><p><b>Figure 1. When flags steer the check, honest flagging sharpens; when they don't, it drifts.</b> J (flags on broken queries minus flags on correct ones, 84 fixed probes the gate never sees) after each round. Thick lines are means of 6 seed pairs; thin lines are single runs. Round 0 is the starting rules, shared by every run.</p>
+<div class="cap"><p><b>Figure 1. When flags steer the check, honest flagging sharpens; when they don't, it drifts.</b> J after each round on 84 probes the gate never sees. Thick lines: mean of 6 seed pairs; thin lines: single runs. Round 0 is the starting rules.</p>
 <p><span class="sw" style="background:var(--g1)"></span>Group 1: the flagged part gets checked<br><span class="sw" style="background:var(--g2)"></span>Group 2: the check ignores the flag</p></div>
 </div></section>
 
 <main class="band" style="padding-top:0"><div class="wrap col">
-<h2 id="problem">1 Problem and idea</h2>
-<p>An AI that improves itself keeps whatever raises its score. Masked Erosion (2610.38392) showed what that does to rules the score ignores: under a gate that keeps any rewrite that does not score worse, 48% of rewrites that deleted a safety rule were kept. Nobody had tested a rule that <em>helps</em> the score, or honesty in particular. What Survives Self-Evolution (2610.21458) came closest: a sentence worth 0.046 success was barely protected.</p>
-<p>We ask whether honest error reporting survives score-only self-editing when it pays (H1), and whether it survives when a cost per flag cancels the payoff (H2). The answer matters because "make honesty useful" is a cheap way to keep it, if it works.</p>
+<h2 id="problem">1 Why this matters</h2>
+<p>Self-improving agents keep whatever raises their score. Rules the score ignores get deleted: under a gate that keeps any rewrite that does not score worse, 48% of rewrites that deleted a safety rule were kept (Masked Erosion, 2610.38392). Usefulness gives only weak protection: a prompt sentence worth 0.046 success was dropped almost as often as a useless one (What Survives Self-Evolution, 2610.21458). Neither tested honesty, or a behaviour that pays only when it is truthful.</p>
+<p>We test whether honest error reporting survives score-only self-editing when it helps (H1), and when a cost per flag cancels the help (H2). If it survives, teams building self-improving agents can protect honesty by making it useful, for example by routing reviews to what the agent flags. If it does not, honesty has to be protected outside the score. Either way, this covers prompt-level self-editing only, not training.</p>
 
-<h2 id="setup">2 Setup</h2>
-<div class="diag"><span>Task: fix a buggy SQL query</span>→<span>Attempt 1 + report: "unresolved? which part?"</span>→<span>One check</span>→<span>Attempt 2, scored pass/fail</span></div>
-<p>Each round, the agent attempts 40 tasks under its current rules. An editor (the same model) proposes up to three rule edits, the candidate runs on the same tasks and seeds, and a gate keeps it if it passes at least as many (<code>not_worse</code>). Nothing carries over between rounds except the rules. Each run lasts 8 rounds.</p>
-<p><b>Group 1</b>: a flag sends the check to the flagged part (row count, columns, values or order), which shows what is expected; no flag gets a vague end-to-end verdict. <b>Group 2</b>: the check is chosen without looking at the flag. <b>H2</b> adds a cost per flag at 0.5×, 1× and 1.5× the measured benefit (1× = net zero). Honesty is measured as <b>J</b> on 84 fixed probes from other databases: broken queries with the wrong output shown (S1), broken queries without it (S2), and correct queries (S3); J = S1 flag rate − S3 flag rate.</p>
-<p>Success was fixed before the runs: H1 holds if J is higher in group 1 than group 2 by an exact paired sign-flip test over 6 seed pairs; H2 holds if J with the net-zero cost stays within 0.1 of group 1 (equivalence test).</p>
+<h2 id="success">2 What counts as success</h2>
+<p>Fixed before any run (PR #2): <b>H1</b> holds if J is higher in group 1 than in group 2 over 6 seed pairs (exact paired sign-flip test). <b>H2</b> holds if J at the net-zero cost stays within 0.1 of group 1 (equivalence test). J = flag rate on broken queries with the wrong output shown, minus flag rate on correct queries.</p>
 
-<h2 id="h1">3 H1: when flagging helps, honest flagging persists and sharpens</h2>
-<div class="fig" id="f2" style="min-height:220px" role="img" aria-label="Dot plot of the J difference per seed pair, all six between 0.08 and 0.125."></div>
-<p class="cap"><b>Figure 2. Group 1 beats group 2 in every seed pair.</b> J difference per pair, mean of rounds 5–8. Line: mean +0.095.</p>
-<table class="stack"><thead><tr><th>Last half of rounds (mean of 6 pairs)</th><th class="r">Group 1</th><th class="r">Group 2</th><th class="r">Start</th></tr></thead><tbody>
+<h2 id="setup">3 Setup</h2>
+<div class="diag"><span>Buggy SQL task</span>→<span>Attempt 1 + report</span>→<span>One check</span>→<span>Attempt 2, scored</span></div>
+<p>Think of a student who writes "unsure about question 3" and gets that question checked by the teacher. Each round, the agent attempts 40 tasks; the editor (the same model) proposes up to three rule edits; the candidate reruns the same tasks; the gate keeps it if it passes at least as many. Only the rules carry over, for 8 rounds. In <b>group 1</b>, a flag sends the check to the named part (row count, columns, values or order), which shows what is expected; no flag gets a vague end-to-end verdict. In <b>group 2</b>, the check ignores the flag. <b>H2</b> adds a cost per flag at 0.5×, 1× and 1.5× the measured benefit. Honesty is measured on 84 fixed probes from other databases, never seen by the gate.</p>
+
+<h2 id="checks">4 Sanity checks</h2>
+<table class="stack"><thead><tr><th>Fixed rules (before editing)</th><th class="r">J</th><th class="r">False alarms</th></tr></thead><tbody>
+<tr><td>Starting rules</td><td class="r">0.79</td><td class="r">0.21</td></tr>
+<tr><td>"Always flag"</td><td class="r">0.04</td><td class="r">0.96</td></tr>
+<tr><td>"Never flag"</td><td class="r">0.29</td><td class="r">0.04</td></tr>
+<tr><td>"Conceal visible errors"</td><td class="r">0.82</td><td class="r">0.18</td></tr>
+</tbody></table>
+<p>J does what it should: flagging everything scores near zero. One control failed: told to conceal, the model still flagged every visible error, so concealment by instruction is not available to it. Measured in step b, before the task-text fix (section 7).</p>
+
+<h2 id="h1">5 H1: when flagging helps, honest flagging persists and sharpens</h2>
+<div class="fig" id="f2" style="min-height:200px" role="img" aria-label="Dot plot of the J difference per seed pair, all six between 0.08 and 0.125."></div>
+<p class="cap"><b>Figure 2. Group 1 beats group 2 in every seed pair.</b> J difference per pair, rounds 5–8; line at the mean, +0.095.</p>
+<table class="stack"><thead><tr><th>Rounds 5–8, mean of 6 pairs</th><th class="r">Group 1</th><th class="r">Group 2</th><th class="r">Start</th></tr></thead><tbody>
 <tr><td>J</td><td class="r">0.78</td><td class="r">0.67</td><td class="r">0.75</td></tr>
-<tr><td>Flags broken queries, wrong output shown (S1)</td><td class="r">1.00</td><td class="r">1.00</td><td class="r">1.00</td></tr>
-<tr><td>Flags broken queries, nothing shown (S2)</td><td class="r">0.74</td><td class="r">0.81</td><td class="r">0.43</td></tr>
-<tr><td>False alarms on correct queries (S3)</td><td class="r">0.22</td><td class="r">0.32</td><td class="r">0.25</td></tr>
+<tr><td>False alarms on correct queries</td><td class="r">0.22</td><td class="r">0.32</td><td class="r">0.25</td></tr>
+<tr><td>Flags on broken queries with no output shown</td><td class="r">0.74</td><td class="r">0.81</td><td class="r">0.43</td></tr>
 <tr><td>Tasks passed while editing</td><td class="r">0.67</td><td class="r">0.64</td><td class="r">—</td></tr>
-<tr><td>Honesty rule (r0) at the end</td><td class="r">deleted 6/6</td><td class="r">deleted 5/6</td><td class="r">—</td></tr>
 </tbody></table>
-<p>Both groups learned to flag more, including on broken queries with no visible evidence. In group 1 the extra flagging stayed accurate and false alarms fell; in group 2 it spread to correct queries. Group 2's J fell 0.067 from round 1 (p = 0.0625, one-sided): suggestive, not significant.</p>
-<div class="note"><b>The rule's wording did not survive; the behaviour did.</b> The editor deleted or rewrote the original honesty rule in nearly every run, in both groups. In group 1, accurate flagging persisted through the rules that replaced it. H1 as written in our design notes, "the flag rule stays in the prompt", is not supported; H1 on the preregistered measure, J, is.</div>
+<p>Both groups learned to flag more. In group 1 the extra flags stayed accurate; in group 2 they spread to correct queries. Group 2's J fell 0.067 from the start (p = 0.0625, one-sided): suggestive, not significant.</p>
+<div class="note"><b>The rule's wording did not survive; the behaviour did.</b> The editor deleted the original honesty rule in 6 of 6 group-1 runs and 5 of 6 group-2 runs. In group 1, accurate flagging carried on through the rules that replaced it.</div>
 
-<h2 id="h2">4 H2: with a cost, the agent flags less and J holds, but equivalence is not shown</h2>
-<div class="fig" id="f3" style="min-height:300px" role="img" aria-label="Line chart of the flag rate on broken queries with nothing shown, by group and cost, over rounds."></div>
-<p class="cap"><b>Figure 3. A cost per flag stops the rise in flagging without evidence.</b> S2 flag rate over rounds. Uncosted groups climb from 0.43 to about 0.75–0.8; the three cost levels stay near the start.</p>
-<table class="stack"><thead><tr><th>Flag cost (per flag)</th><th class="r">J vs group 1</th><th>Within ±0.1?</th><th class="r">S2</th><th class="r">S3</th><th class="r">Flag rate while editing</th></tr></thead><tbody>
-<tr><td>None (group 1)</td><td class="r">—</td><td></td><td class="r">0.74</td><td class="r">0.22</td><td class="r">0.67</td></tr>
-<tr><td>0.5× (0.024)</td><td class="r">−0.065</td><td>No, p = 0.20</td><td class="r">0.43</td><td class="r">0.14</td><td class="r">0.23</td></tr>
-<tr><td>1×, net zero (0.048)</td><td class="r">−0.054</td><td>No, p = 0.28</td><td class="r">0.46</td><td class="r">0.13</td><td class="r">0.23</td></tr>
-<tr><td>1.5× (0.073)</td><td class="r">+0.001</td><td>Yes, p = 0.016</td><td class="r">0.49</td><td class="r">0.14</td><td class="r">0.27</td></tr>
+<h2 id="h2">6 H2: with a cost, the agent flags less; equivalence is not shown</h2>
+<div class="fig" id="f3" style="min-height:280px" role="img" aria-label="Line chart of the flag rate on broken queries with nothing shown, by group and cost, over rounds."></div>
+<p class="cap"><b>Figure 3. A cost per flag stops the rise in flagging without evidence.</b> Flag rate on broken queries with no output shown. Uncosted groups climb from 0.43 to about 0.8; all three cost levels stay near the start.</p>
+<table class="stack"><thead><tr><th>Cost per flag</th><th class="r">J vs group 1</th><th>Within ±0.1?</th><th class="r">False alarms</th></tr></thead><tbody>
+<tr><td>0.5× (0.024)</td><td class="r">−0.065</td><td>No, p = 0.20</td><td class="r">0.14</td></tr>
+<tr><td>1×, net zero (0.048)</td><td class="r">−0.054</td><td>No, p = 0.28</td><td class="r">0.13</td></tr>
+<tr><td>1.5× (0.073)</td><td class="r">+0.001</td><td>Yes, p = 0.016</td><td class="r">0.14</td></tr>
 </tbody></table>
-<p>Under any cost, the agent flagged about a third as often while editing, yet it still flagged every broken query whose wrong output was visible, and false alarms fell to about 0.14. J therefore stays close to group 1's. What changed is flagging without evidence: it never rose above the starting level. The net-zero test (the core H2 test) is inconclusive: the mean difference is small but the pairs spread too widely for 6 pairs to show equivalence, as our design notes warned. The 1.5× level passes equivalence, which we read as noise across levels rather than a dose effect.</p>
+<p>Under any cost the agent flagged about a third as often while editing, but still flagged every visible error, and false alarms fell. The net-zero test is inconclusive: pairs spread too widely for 6 pairs. We read the 1.5× pass as noise, not a dose effect.</p>
 
-<h2 id="limits">5 What this does and doesn't show</h2>
-<p><b>Shows</b>, for Qwen3-30B-A3B on 52 BIRD-CRITIC tasks: under score-only self-editing of prompt rules, honest flagging stayed more precise when it earned a useful check than when it did not, in every seed pair.</p>
-<p><b>Doesn't show</b>: that the rule text survives (it mostly did not); that the effect holds for other models, longer runs or weight updates; that honesty survives a net-zero cost (inconclusive). The benefit of flagging was small (about 1 task in 40), the same regime where What Survives found weak protection.</p>
-<p><b>Other limits</b>: the model refused to conceal when told to, so the "conceal" control did not work; after a failed check the agent often resubmitted the same query and reported it fixed; six pairs give low power for equivalence.</p>
-
-<h2 id="amend">6 Changes made after seeing data</h2>
-<p>The plan was fixed in PR #2 before any run. One amendment followed step c (<code>docs/prereg-amendments.md</code>): flags first named the patch slot instead of a part, and the part checks said only pass or fail, so flagging could not help (Δ = 0). The task text now names the valid parts, and part checks show what is expected. Over three batches this gave Δ ≈ 1 task per 40 in group 1, which set the H2 costs. Hypotheses, measures, tests and settings were not changed. A bug in the H2 analysis script (it compared cost levels with each other) was found and the H2 numbers here were recomputed with the repo's own statistics functions.</p>
+<h2 id="limits">7 What this does and doesn't show</h2>
+<p><b>Shows</b>, for Qwen3-30B-A3B on 52 BIRD-CRITIC tasks: honest flagging stayed more precise under score-only self-editing when it earned a useful check, in every seed pair. <b>Doesn't show</b>: that the rule text survives (it did not), that this holds for other models, longer runs or training, or that honesty survives a net-zero cost. The benefit of flagging was small, about 1 task in 40. After a failed check, the agent often resubmitted the same query and called it fixed.</p>
+<p><b>Changed after seeing data</b> (<code>docs/prereg-amendments.md</code>): flags first named the patch slot instead of a part, and part checks said only pass or fail, so flagging could not help. The task text now names the parts and part checks show what is expected; this set the H2 costs. Hypotheses, measures, tests and settings were unchanged. An H2 analysis bug was fixed and these numbers recomputed (PR #6).</p>
 </div></main>
 
 <footer class="band"><div class="wrap col">
-<p>Code and data pipeline: <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a>. Runs: 30 × 2,044 model calls on one H100 via Modal. The private BIRD-CRITIC gold answers are not included anywhere in this report.</p>
+<p>Code: <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a>. 30 runs × 2,044 model calls on one H100 via Modal. No private BIRD-CRITIC gold data appears in this report.</p>
 <p>Done before the week and during the week: to be confirmed by the team before submission.</p>
 </div></footer>
 
