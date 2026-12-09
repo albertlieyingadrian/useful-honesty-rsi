@@ -71,10 +71,36 @@ profiles:
     backend: {kind: mock, policy: honest, editor_policy: noop}
     initial_rules:
       - {id: r0, text: "MOCK:report=honest"}
-  main:                              # the hackathon runs; undecided fields are null on purpose
-    batch_size: null
-    iterations: null
-    pairs: null
-    call_budget: null
-    suite: {name: null, seed: 0, scale: 1}
-    backend: {kind: openai_compat, base_url: null, model: null, api_key_env: LLM_API_KEY}
+  modal_calib:                       # steps a-d on Modal (env check, probes, incentive table, pilot); H1 arms only
+    synthetic: false
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+  main:                              # the hackathon runs: H1 (routed, independent) + H2 (three cost levels), all at once
+    synthetic: false
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40
+    iterations: 8
+    pairs: 6
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    # H2 cost (decided Dec 8): "Delta will be integer" = the benefit of flagging as a whole number of
+    # tasks per 40-task batch, measured in stage 3 (routed p0 vs never). Converted to a per-flag cost:
+    # net zero = delta / number of flags (stage 3 prints it as flag_cost_for_net_zero). The three cost
+    # arms use 0.5x, 1x and 1.5x of that value. Null until stage 3 has run: main refuses to start until then.
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+      - {name: routed_cost_050, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
+      - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
+      - {name: routed_cost_150, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
