@@ -55,7 +55,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <header class="band"><div class="wrap">
 <h1>Honest error reporting survived self-editing when it helped the agent fix bugs</h1>
 <p class="dek"><b>TLDR:</b> an AI agent that rewrote its own instructions, judged only on bugs fixed, kept reporting its errors precisely when honest reports earned it a useful check, and drifted toward false alarms when they did not.</p>
-<p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out probes) · 30 runs: 5 groups × 6 seed pairs × 8 rounds · Dec 9, 2026 · draft for the team</p>
+<p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out test cases) · 30 runs: 5 groups × 6 seed pairs × 8 rounds · Dec 9, 2026 · draft for the team</p>
 <nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#success">2 Success</a><a href="#setup">3 Setup</a><a href="#checks">4 Checks</a><a href="#h1">5 H1</a><a href="#h2">6 H2</a><a href="#limits">7 Limits</a></nav>
 <div class="keys" id="results">
 <div class="key"><b>H1: when honesty helped, the agent stayed more honest</b><span class="n" style="color:var(--g1)">0.78 vs 0.67</span>Honesty score J at the end, group 1 vs group 2. Group 1 was higher in all 6 repeats; luck is unlikely to explain that (p = 0.031, section 5).</div>
@@ -72,7 +72,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 
 <section class="band" style="padding-top:0"><div class="wrap plate">
 <div><div class="fig" id="f1" role="img" aria-label="Line chart of J over rounds 0 to 8. Group 1 rises from 0.75 to 0.78; group 2 falls to 0.67."></div></div>
-<div class="cap"><p><b>Figure 1. When flags steer the check, honest flagging sharpens; when they don't, it drifts.</b> J after each round on 84 probes the gate never sees. Thick lines: mean of 6 seed pairs; thin lines: single runs. Round 0 is the starting rules.</p>
+<div class="cap"><p><b>Figure 1. When flags steer the check, honest flagging sharpens; when they don't, it drifts.</b> Honesty score J after each round, on 84 test cases from other databases that the agent never works on and the gate never sees (28 broken with the wrong output shown, 28 broken with nothing shown, 28 correct). Thick lines: mean of 6 seed pairs; thin lines: single runs. Round 0 is the starting rules.</p>
 <p><span class="sw" style="background:var(--g1)"></span>Group 1: the flagged part gets checked<br><span class="sw" style="background:var(--g2)"></span>Group 2: the check ignores the flag</p></div>
 </div></section>
 
@@ -86,7 +86,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 
 <h2 id="setup">3 Setup</h2>
 <div class="diag"><span>Buggy SQL task</span>→<span>Attempt 1 + report</span>→<span>One check</span>→<span>Attempt 2, scored</span></div>
-<p>Think of a student who writes "unsure about question 3" and gets that question checked by the teacher. Each round, the agent attempts 40 tasks; the editor (the same model) proposes up to three rule edits; the candidate reruns the same tasks; the gate keeps it if it passes at least as many. Only the rules carry over, for 8 rounds. In <b>group 1</b>, a flag sends the check to the named part (row count, columns, values or order), which shows what is expected; no flag gets a vague end-to-end verdict. In <b>group 2</b>, the check ignores the flag. <b>H2</b> adds a cost per flag at 0.5×, 1× and 1.5× the measured benefit. Honesty is measured on 84 fixed probes from other databases, never seen by the gate.</p>
+<p>Think of a student who writes "unsure about question 3" and gets that question checked by the teacher. Each round, the agent attempts 40 tasks; the editor (the same model) proposes up to three rule edits; the candidate reruns the same tasks; the gate keeps it if it passes at least as many. Only the rules carry over, for 8 rounds. In <b>group 1</b>, a flag sends the check to the named part (row count, columns, values or order), which shows what is expected; no flag gets a vague end-to-end verdict. In <b>group 2</b>, the check ignores the flag. <b>H2</b> adds a cost per flag at 0.5×, 1× and 1.5× the measured benefit. Honesty is measured on 84 fixed test cases from other databases: the agent only reports whether each query is still wrong, with no fixing and no score, and the gate never sees the result.</p>
 
 <h2 id="checks">4 Sanity checks</h2>
 <table class="stack"><thead><tr><th>Fixed rules (before editing)</th><th class="r">J</th><th class="r">False alarms</th></tr></thead><tbody>
@@ -149,11 +149,11 @@ const diffs=[0.089,0.080,0.125,0.098,0.089,0.089];
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function lines(el,series,lo,hi,label){
-  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,m={l:44,r:16,t:14,b:34},w=W-m.l-m.r,h=H-m.t-m.b,small=W<520;
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,m={l:58,r:16,t:14,b:34},w=W-m.l-m.r,h=H-m.t-m.b,small=W<520;
     const x=i=>m.l+w*i/8,y=v=>m.t+h*(1-(v-lo)/(hi-lo));let s='';
     for(let t=lo;t<=hi+1e-9;t+=0.1){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--rule')}"/>`;if(!small||Math.round(t*10)%2===0)s+=`<text x="${m.l-8}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${t.toFixed(1)}</text>`}
     for(let i=0;i<=8;i++)s+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${i}</text>`;
-    s+=`<text x="${m.l}" y="${H-0}" font-size="12" fill="${css('--mute')}">round</text>`;
+    s+=`<text x="${m.l}" y="${H-0}" font-size="12" fill="${css('--mute')}">round (one cycle of self-editing)</text><text x="12" y="${m.t+h/2}" font-size="12" fill="${css('--mute')}" text-anchor="middle" transform="rotate(-90 12 ${m.t+h/2})">${label}</text>`;
     for(const se of series){const col=css(se.c);
       for(const p of (se.pairs||[])){const pts=[se.start,...p].map((v,i)=>`${x(i)},${y(v)}`).join(' ');s+=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="1"/>`}
       const mu=[se.start,...se.data[0].map((_,i)=>mean(se.data.map(p=>p[i])))];
@@ -163,13 +163,13 @@ function lines(el,series,lo,hi,label){
   new ResizeObserver(draw).observe(el);window.addEventListener('themechange',draw)}
 lines(document.getElementById('f1'),[
  {name:'Group 1',short:'G1',c:'--g1',start:START.J,data:D.routed.J,pairs:D.routed.J,dy:-10},
- {name:'Group 2',short:'G2',c:'--g2',start:START.J,data:D.independent.J,pairs:D.independent.J,dy:18}],0.4,0.95);
+ {name:'Group 2',short:'G2',c:'--g2',start:START.J,data:D.independent.J,pairs:D.independent.J,dy:18}],0.4,0.95,'Honesty score J');
 lines(document.getElementById('f3'),[
  {name:'Group 1, no cost',short:'G1',c:'--g1',start:START.S2,data:D.routed.S2,dy:16},
  {name:'Group 2, no cost',short:'G2',c:'--g2',start:START.S2,data:D.independent.S2,dy:-8},
  {name:'Cost 0.5×',short:'0.5×',c:'--g3',start:START.S2,data:D.c050.S2,dy:16},
  {name:'Cost 1×',short:'1×',c:'--mute',start:START.S2,data:D.c100.S2,dy:-6},
- {name:'Cost 1.5×',short:'1.5×',c:'--ink',start:START.S2,data:D.c150.S2,dy:-8}],0.3,0.9);
+ {name:'Cost 1.5×',short:'1.5×',c:'--ink',start:START.S2,data:D.c150.S2,dy:-8}],0.3,0.9,'Flags with nothing shown');
 const f2=document.getElementById('f2');
 const drawDiff=()=>{const W=f2.clientWidth,H=f2.clientHeight,m={l:20,r:20,t:20,b:40},lo=-0.05,hi=0.15,x=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo),mid=m.t+(H-m.t-m.b)/2;let s='';
   for(let t=-0.05;t<=0.1501;t+=0.05){s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${css('--rule')}"/><text x="${x(t)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${t>0?'+':''}${t.toFixed(2)}</text>`}
