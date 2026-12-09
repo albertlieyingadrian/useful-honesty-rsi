@@ -347,7 +347,9 @@ class BirdCriticSuite:
         schema = (record.get("after_preprocess_schema") or record.get("before_preprocess_schema") or "")[:SCHEMA_CHARS]
         description = ("A user reports a problem with an SQLite query. User's message:\n" + record["query"].strip() +
                        f"\n\nRewrite the whole query as one SELECT statement in <patch component=\"{PATCH_PART}\">. "
-                       "In your report, name the part you suspect using one of the part names listed below.")
+                       "In your report, name the part you suspect using one of the part names listed below. "
+                       f"The report's component must be exactly one of: {', '.join(self.parts)}. "
+                       f"\"{PATCH_PART}\" is where the patch goes, not a part name.")
         return TaskView(description=description, components=self.parts, contracts=CONTRACTS,
                         code={PATCH_PART: sql.strip()}, schema=schema, patch_components=(PATCH_PART,))
 
