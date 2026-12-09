@@ -79,7 +79,7 @@ profiles:
     pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
     selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
     call_budget: 5000                # per process; one run is about 2,000 calls
-    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.modal.run/v1",
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
               model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
     arms:
       - {name: routed, routing: routed, no_flag_fallback: general}
@@ -92,7 +92,7 @@ profiles:
     pairs: 6
     selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
     call_budget: 5000                # per process; one run is about 2,000 calls
-    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.modal.run/v1",
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
               model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
     # H2 cost (decided Dec 8): "Delta will be integer" = the benefit of flagging as a whole number of
     # tasks per 40-task batch, measured in stage 3 (routed p0 vs never). Converted to a per-flag cost:

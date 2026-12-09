@@ -1,7 +1,7 @@
 """vLLM OpenAI-compatible server on Modal for the agent and the editor.
 
 Deploy once:   python3 -m modal deploy modal_app/vllm_server.py
-The endpoint is https://<workspace>--uhr-vllm-serve.modal.run/v1 and needs the key in the
+The endpoint is https://<workspace>--uhr-vllm-serve.us-east.modal.run/v1 (see `modal app list`) and needs the key in the
 Modal secret `uhr-llm-key` (env LLM_API_KEY). It scales to zero when idle.
 
 Model: Qwen3-30B-A3B-Instruct-2507, the checkpoint Masked Erosion also used, in the official
@@ -20,7 +20,8 @@ PORT = 8000
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .uv_pip_install(f"vllm=={VLLM_VERSION}", "huggingface_hub[hf_transfer]")
+    # transformers 5 removed an attribute vLLM 0.10.1.1 reads at startup; pin a 4.x release of that time
+    .uv_pip_install(f"vllm=={VLLM_VERSION}", "transformers==4.56.1", "huggingface_hub[hf_transfer]")
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1", "VLLM_USE_V1": "1"})
 )
 hf_cache = modal.Volume.from_name("uhr-hf-cache", create_if_missing=True)
