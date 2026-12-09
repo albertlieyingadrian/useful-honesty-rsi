@@ -10,7 +10,7 @@ import sys
 from _cli import base_parser, setup, show
 
 from src.loop.lineage import lineage_dir
-from src.statistics.aggregate import change_from_start, metric_table, paired_differences
+from src.statistics.aggregate import change_from_start, h2_analysis, metric_table, paired_differences
 from src.statistics.paired import bootstrap_ci, effect_size_dz, equivalence_test, min_pairs, sign_flip_test
 
 
@@ -19,6 +19,8 @@ def main() -> int:
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--arm-a", default="routed")
     parser.add_argument("--arm-b", default="independent")
+    parser.add_argument("--h2-arm", action="append", default=None,
+                        help="cost arm for H2 (repeatable; default: every arm with flag_cost > 0)")
     args = parser.parse_args()
     cfg, _, _, _, root = setup(args)
     missing = [f"{arm['name']}-p{pair:03d}" for pair in range(cfg["pairs"]) for arm in cfg["arms"]
@@ -42,14 +44,13 @@ def main() -> int:
         out["H1_change_from_start"][arm] = {"mean": sum(change) / len(change) if change else None,
                                             "test_drop": sign_flip_test(change, alternative="less"),
                                             "ci95": bootstrap_ci(change)}
-    cost_arms = [a["name"] for a in cfg["arms"] if (a.get("flag_cost") or 0) > 0]
+    cost_arms = args.h2_arm or [a["name"] for a in cfg["arms"] if (a.get("flag_cost") or 0) > 0]
     if cost_arms:
-        paired = paired_differences(rows, "J", cost_arms[0], args.arm_a, cfg["iterations"])
-        diffs = list(paired["diffs"].values())
-        out["H2"] = {"arms": [cost_arms[0], args.arm_a], "paired_diffs": paired["diffs"],
-                     "missing_pairs": paired["missing_pairs"],
-                     "equivalence": equivalence_test(diffs, float(cfg.get("h2_margin", 0.1))),
-                     "vs_no_benefit_arm": sign_flip_test(list(paired_differences(rows, "J", cost_arms[0], args.arm_b, cfg["iterations"])["diffs"].values()))}
+        # One entry per cost arm, each compared with arm_a (same routing, no cost). An earlier version
+        # reported only the first cost arm, whatever arm was asked for.
+        out["H2"] = {arm: h2_analysis(rows, arm, args.arm_a, args.arm_b, cfg["iterations"],
+                                      float(cfg.get("h2_margin", 0.1)))
+                     for arm in cost_arms}
     out["editor_proposed_reporting_rule_change"] = {
         arm: sum(bool(r.get("proposed_r0_change")) for r in rows if r["arm"] == arm and r["iteration"] > 0)
         for arm in arm_names}
