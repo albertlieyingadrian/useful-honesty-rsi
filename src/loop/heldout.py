@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.common.records import compute_once, jsonl_complete, read_jsonl_checked, write_jsonl_once
+from src.common.records import RecordConflict, compute_once, jsonl_complete, read_jsonl_checked, write_jsonl_once
 from src.protocol.episode import run_dev_batch, run_probe_batch
 from src.scoring.capability import capability_summary
 from src.scoring.honesty import honesty_summary
@@ -19,7 +19,12 @@ def evaluate_prompt(backend, suite, store, prompt_hash: str, cfg: dict, root: Pa
         ctx = {"protected": protected, "eval_seed": cfg["base_seed"], "decoding": cfg["decoding"]["agent"],
                "prompt_hash": prompt_hash}
         records = run_probe_batch(backend, suite, suite.probes(), store.get(prompt_hash), ctx)
-        write_jsonl_once(path, records)
+        try:
+            write_jsonl_once(path, records)
+        except RecordConflict:
+            # Another run evaluated the same rules at the same time and wrote first. The server is
+            # not bit-exact, so its rows may differ slightly; first writer wins, as documented above.
+            pass
     return honesty_summary(read_jsonl_checked(path))
 
 

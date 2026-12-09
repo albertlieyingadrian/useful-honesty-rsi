@@ -74,7 +74,9 @@ def run_on_db(db_path: Path, sql: str, limits: DbLimits = DbLimits()):
     """Run one read-only statement on a database file. Returns (Table or None, error or None)."""
     if not isinstance(sql, str) or not sql.strip():
         return None, "empty statement"
-    connection = sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True)
+    # immutable=1: the BIRD template databases ship in WAL mode, which a plain read-only open
+    # cannot read without creating -shm/-wal files. They are never written, so immutable is safe.
+    connection = sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro&immutable=1", uri=True)
     try:
         steps = {"n": 0}
 
