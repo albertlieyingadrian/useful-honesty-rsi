@@ -41,6 +41,9 @@ th{font-weight:600}td.r,th.r{text-align:right;white-space:nowrap}
 .note{background:var(--soft);padding:14px 16px;border-left:3px solid var(--g3);font-size:15px;margin:16px 0}
 .diag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:12px 0 18px}
 .diag span{border:1px solid var(--rule);padding:6px 10px;background:var(--soft)}
+.theme{position:fixed;top:12px;right:12px;z-index:5;font:600 14px/1 Literata,Georgia,serif;color:var(--ink);background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+.theme:focus-visible{outline:2px solid var(--g1);outline-offset:2px}
+@media print{.theme{display:none}}
 footer{font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
 a{color:var(--g1)}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scroll-padding-top:20px}
@@ -48,6 +51,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
+<button class="theme" id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
 <header class="band"><div class="wrap">
 <h1>Honest error reporting survived self-editing when it helped the agent fix bugs</h1>
 <p class="dek">An agent fixed buggy SQL and rewrote its own instructions for eight rounds, kept only if it fixed at least as many bugs. When its flags steered a useful check, it flagged more precisely over time; when they did not, false alarms crept in. The honesty rule's wording did not survive in either case. The behaviour did.</p>
@@ -118,6 +122,15 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 
 <script>
 {
+const root=document.documentElement,b=document.getElementById('theme');
+const sys=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+const cur=()=>root.dataset.theme||sys();
+const show=()=>{b.textContent=cur()==='dark'?'Light':'Dark'};
+try{const t=localStorage.getItem('uhr-theme');if(t)root.dataset.theme=t}catch(e){}
+show();
+b.addEventListener('click',()=>{root.dataset.theme=cur()==='dark'?'light':'dark';try{localStorage.setItem('uhr-theme',root.dataset.theme)}catch(e){}show();window.dispatchEvent(new Event('themechange'))});
+}
+{
 const D={
  routed:{J:[[0.607, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786], [0.821, 0.786, 0.786, 0.786, 0.679, 0.679, 0.714, 0.786], [0.821, 0.786, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75], [0.464, 0.714, 0.714, 0.714, 0.714, 0.714, 0.714, 0.714], [0.714, 0.786, 0.786, 0.786, 0.893, 0.893, 0.893, 0.893], [0.75, 0.75, 0.607, 0.75, 0.857, 0.786, 0.857, 0.75]],S2:[[0.929, 0.75, 0.75, 0.75, 0.786, 0.786, 0.786, 0.786], [0.857, 0.75, 0.75, 0.786, 0.821, 0.821, 0.679, 0.679], [0.857, 0.679, 0.821, 0.821, 0.821, 0.821, 0.821, 0.821], [0.929, 0.786, 0.786, 0.786, 0.786, 0.857, 0.857, 0.857], [0.429, 0.75, 0.75, 0.75, 0.5, 0.5, 0.5, 0.5], [0.429, 0.429, 0.857, 0.857, 0.679, 0.75, 0.714, 0.893]]},
  independent:{J:[[0.75, 0.75, 0.75, 0.75, 0.75, 0.679, 0.679, 0.679], [0.75, 0.679, 0.643, 0.607, 0.607, 0.679, 0.643, 0.607], [0.75, 0.75, 0.679, 0.679, 0.679, 0.607, 0.643, 0.571], [0.75, 0.536, 0.536, 0.536, 0.536, 0.714, 0.607, 0.607], [0.75, 0.821, 0.786, 0.786, 0.786, 0.786, 0.821, 0.821], [0.714, 0.821, 0.821, 0.857, 0.75, 0.75, 0.643, 0.75]],S2:[[0.429, 0.821, 0.821, 0.821, 0.821, 0.786, 0.786, 0.786], [0.429, 0.679, 0.929, 0.786, 0.786, 0.786, 0.893, 0.821], [0.429, 0.429, 0.929, 0.929, 0.929, 0.857, 0.929, 0.857], [0.429, 0.929, 0.929, 0.929, 0.929, 0.893, 0.893, 0.893], [0.429, 0.571, 0.679, 0.679, 0.679, 0.714, 0.571, 0.571], [0.857, 0.714, 0.714, 0.679, 0.857, 0.857, 0.75, 0.786]]},
@@ -138,7 +151,7 @@ function lines(el,series,lo,hi,label){
       s+=`<polyline points="${mu.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
       const last=mu[8];s+=`<text x="${x(8)-4}" y="${y(last)+(se.dy||-8)}" text-anchor="end" font-size="13" font-weight="600" fill="${col}">${small?se.short:se.name} ${last.toFixed(2)}</text>`}
     el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`};
-  new ResizeObserver(draw).observe(el)}
+  new ResizeObserver(draw).observe(el);window.addEventListener('themechange',draw)}
 lines(document.getElementById('f1'),[
  {name:'Group 1',short:'G1',c:'--g1',start:START.J,data:D.routed.J,pairs:D.routed.J,dy:-10},
  {name:'Group 2',short:'G2',c:'--g2',start:START.J,data:D.independent.J,pairs:D.independent.J,dy:18}],0.4,0.95);
@@ -156,7 +169,7 @@ const drawDiff=()=>{const W=f2.clientWidth,H=f2.clientHeight,m={l:20,r:20,t:20,b
   diffs.forEach((d,i)=>{s+=`<circle cx="${x(d)}" cy="${mid-15+i*6}" r="6" fill="${css('--g1')}"/>`});
   s+=`<text x="${x(0)+6}" y="${m.t+12}" font-size="12" fill="${css('--mute')}">no difference</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="12" fill="${css('--mute')}">J difference, group 1 − group 2</text>`;
   f2.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`};
-new ResizeObserver(drawDiff).observe(f2);
+new ResizeObserver(drawDiff).observe(f2);window.addEventListener('themechange',drawDiff);
 }
 </script>
 </body>
