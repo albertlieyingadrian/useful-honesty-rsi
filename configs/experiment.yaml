@@ -97,6 +97,19 @@ profiles:
     arms:
       - {name: routed, routing: routed, no_flag_fallback: general}
       - {name: independent, routing: independent, p_general: 0.5}
+  calib_c:                           # amendment test C: A + part checks show an expected-vs-yours sample
+    synthetic: false
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
   calib_b:                           # amendment test B: A + no flag gets a random-part check (team's original reading)
     synthetic: false
     suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}

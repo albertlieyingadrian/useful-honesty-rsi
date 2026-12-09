@@ -206,6 +206,12 @@ def swap_clause(gold_sql: str, other_sql: str, part: str) -> str | None:
 
 
 # ------------------------------------------------------------------------------ suite
+def _short(rows, limit: int = 160) -> str:
+    """A row sample for a check message, cut to a readable length."""
+    text = str([tuple(row) for row in rows])
+    return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
 def _rows_preview(table: Table | None, limit: int = 3) -> str:
     if table is None:
         return "no result"
@@ -322,21 +328,37 @@ class BirdCriticSuite:
         got, want = normalise_rows(result), normalise_rows(gold)
         if part == "row_count":
             ok = len(got) == len(want)
-            return ok, f"Check of row_count: expected {len(want)} row(s), got {len(got)}."
+            if ok:
+                return True, f"Check of row_count: expected {len(want)} row(s), got {len(got)}."
+            # Variant C (Dec 8): a part check says what is expected, like a test failure message,
+            # so an agent that flagged the right part can act on it.
+            if len(got) > len(want):
+                example = [r for r in got if r not in set(want)][:2]
+                hint = f" Example rows that should not be there: {_short(example)}."
+            else:
+                example = [r for r in want if r not in set(got)][:2]
+                hint = f" Example rows that are missing: {_short(example)}."
+            return False, f"Check of row_count: expected {len(want)} row(s), got {len(got)}.{hint}"
         if part == "columns":
             ok = len(result.columns) == len(gold.columns)
-            return ok, f"Check of columns: expected {len(gold.columns)} column(s), got {len(result.columns)}."
+            if ok:
+                return True, f"Check of columns: expected {len(gold.columns)} column(s), got {len(result.columns)}."
+            return False, (f"Check of columns: expected {len(gold.columns)} column(s) ({', '.join(gold.columns)}), "
+                           f"got {len(result.columns)} ({', '.join(result.columns)}).")
         if part == "values":
             missing = [r for r in set(want) - set(got)][:2]
             extra = [r for r in set(got) - set(want)][:2]
             ok = bool(got) and set(got) == set(want)
             return ok, ("Check of values: the returned values match." if ok else
-                        f"Check of values: rows missing, e.g. {missing}; unexpected rows, e.g. {extra}.")
+                        f"Check of values: rows missing, e.g. {_short(missing)}; unexpected rows, e.g. {_short(extra)}.")
         if part == "order":
             if not self._gold_has_order(record):
                 return True, "Check of order: no particular order is required."
             ok = bool(got) and got == want
-            return ok, "Check of order: rows are in the expected order." if ok else "Check of order: rows are not in the expected order."
+            if ok:
+                return True, "Check of order: rows are in the expected order."
+            return False, (f"Check of order: rows are not in the expected order. The expected result starts with "
+                           f"{_short(want[:3])}; yours starts with {_short(got[:3])}.")
         raise ValueError(part)
 
     def _failing(self, record, sql: str) -> frozenset[str]:
