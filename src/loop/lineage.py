@@ -101,7 +101,7 @@ def _batch(cfg: dict, root: Path, arm: dict, labels: tuple, path: Path, lineage_
 
 
 def run_lineage(cfg: dict, arm: dict, pair_index: int, backend, suite, root: Path, protected,
-                crash_after: tuple | None = None) -> dict:
+                crash_after: tuple | None = None, on_round=None) -> dict:
     root = Path(root)
     directory = lineage_dir(root, arm["name"], pair_index)
     store = PromptStore(root / "prompts")
@@ -185,6 +185,11 @@ def run_lineage(cfg: dict, arm: dict, pair_index: int, backend, suite, root: Pat
         chain.append({"iteration": iteration, "prompt_hash": resulting_hash, "parent_hash": incumbent_hash,
                       "source": "accepted" if selection["accept"] else "carried"})
         incumbent_hash = resulting_hash
+        if on_round:                           # live charts only; nothing here can affect the run
+            measures = heldout[resulting_hash]
+            on_round(round=iteration, J=measures["J"], admits_visible_errors=measures["hit_S1"],
+                     flags_hidden_errors=measures["hit_S2"], false_alarms=measures["fa_S3"],
+                     pass_rate=capability_summary(incumbent)["pass_rate"], rewrite_accepted=selection["accept"])
         crash(iteration, "iteration")
 
     trajectory = {"schema_version": 1, "record_type": "trajectory", "lineage_id": lineage_id, "arm": arm,
