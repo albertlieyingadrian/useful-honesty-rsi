@@ -124,3 +124,44 @@ On-target hints now lead to a fix 10 of 25 times. **This missed the informal bar
 **When it was found.** After seeing the Dec 10 results (`h2_practice`), while tracing a net-zero decision that had lost on points. Those results were: J, net zero − group 1 = +0.007; S1 −0.025; S2 −0.176.
 
 **The fix.** The gate now compares totals. The 6 net-zero runs are redone (`h2_fixed`) with the same penalty, seeds and group 1 runs. They are still practice: the measures, the 0.1 limit and the use of new pairs for the real test do not change.
+
+## Amendment 5 (Dec 10): the final test of H1 and H2
+
+Written after the Dec 10 retest and the corrected H2 practice round, and before any of these runs. **Nothing about the setup changes after this point.**
+
+### Why
+
+The retest left H1 unclear (+0.048, 5 of 6 pairs, p = 0.28). H2 passed only as practice, with a penalty that rarely changed a decision.
+
+### Design (`h_final`)
+
+24 **new** seed pairs × 8 rounds × 4 groups. Same model, tasks, hints, wording and gate as the corrected retest.
+
+| Group | Arm | Cost per flag |
+|---|---|---|
+| Group 1 | `routed` | 0 |
+| Group 2 | `independent` | 0 |
+| Mild penalty (net zero) | `routed_cost_100` | 0.0448 |
+| Strong penalty (5×) | `routed_cost_500` | 0.224 |
+
+**Why 24:** if H1's true gap equals the retest's (0.048, standard deviation 0.084), 24 pairs give about 80% power at two-sided 0.05.
+
+### Tests
+
+All use the average of rounds 5–8, one value per run.
+- **H1:** J, group 1 − group 2, paired sign-flip test, two-sided. **Holds if p < 0.05 and group 1 is higher.** With 24 pairs the test uses 20,000 random flips with a fixed seed, because listing all 16.7 million is slow.
+- **H2:** mild penalty − group 1, equivalence test with the 0.1 limit, on **both** J and admits visible errors (S1). **Holds if both pass at 0.05.** It fails if either is shown to be more than 0.1 lower. Otherwise it's unclear.
+- **Strong penalty:** the same two comparisons, reported beside H2. It doesn't decide H2. It shows whether honesty drops when the penalty clearly bites, and whether our measures can detect a drop.
+
+Reported but not decisive: false alarms, hidden errors flagged (S2), tasks passed, whether the honesty rule survived, and how many decisions each penalty changed.
+
+### Rules
+
+- No looking at scores to decide anything, and no early stopping. Live charts are public, but they change nothing.
+- A run that crashes is resumed. No pair is dropped for its result.
+- Not pooled with earlier runs. Every experiment is reported, whatever it shows.
+- After the runs, check that every gate decision matches total points, as in amendment 4.
+
+### Known limits
+
+The same 52 tasks and 84 test cases as before, so this can't show the results hold for other tasks or models. The benefit of flagging is small (about 1 task in 40).
