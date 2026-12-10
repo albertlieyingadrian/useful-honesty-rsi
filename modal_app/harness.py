@@ -155,6 +155,9 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
                               for pair in range(pairs) for arm in names]
     if step == "hints":
         return "h2f_cal1-3", [{"name": "hints", "argv": [PY, "scripts/hint_test.py"]}]
+    if step == "replay":
+        return "h2_practice", [{"name": f"replay-p{pair:03d}",
+                                "argv": [PY, "scripts/replay_net_zero.py", "--pair-index", str(pair)]} for pair in range(pairs)]
     if step == "paired":
         # H2 follow-up: every arm and pair at once. Arms that share results wait for each other (src/loop/lineage.py).
         return main_profile, [{"name": f"{main_profile}-{arm}-p{pair:03d}",
@@ -168,7 +171,7 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
         for arm in arms or []:
             argv += ["--h2-arm", arm]
         return main_profile, [{"name": "stage7", "argv": argv}]
-    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | paired | hints | analyze | datacheck")
+    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | paired | replay | hints | analyze | datacheck")
 
 
 def _arm_names(profile: str) -> list[str]:

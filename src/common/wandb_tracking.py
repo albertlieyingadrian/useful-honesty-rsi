@@ -104,7 +104,8 @@ def start(project: str, name: str, group: str | None = None, settings: dict | No
         run_id = hashlib.sha256(f"{project}/{group}/{name}".encode()).hexdigest()[:16]
         run = wandb.init(project=project, name=name, group=group, id=run_id, resume="allow",
                          config=_safe_settings(settings or {}),
-                         settings=wandb.Settings(console="off", disable_git=True, disable_code=True, init_timeout=60))
+                         settings=wandb.Settings(console="off", disable_git=True, disable_code=True, init_timeout=60,
+                                                  x_disable_meta=True))
         if x_axis:
             run.define_metric(x_axis)
             run.define_metric("*", step_metric=x_axis)

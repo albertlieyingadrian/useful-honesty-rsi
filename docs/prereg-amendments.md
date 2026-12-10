@@ -114,3 +114,13 @@ On-target hints now lead to a fix 10 of 25 times. **This missed the informal bar
 - **H1** is tested again as first planned: J, rounds 5–8, group 1 − group 2, exact paired sign-flip test, 6 pairs. It replaces neither the Dec 9 result nor its caveats; both are reported.
 - **H2** is practice, as in Amendment 2.
 - Group 2 does not share results with group 1, because its checks differ.
+
+## Amendment 4 (Dec 10): the gate compared the wrong thing when flags cost points
+
+**The bug.** The plan compares total points: passes minus the flag cost. The code instead counted how many tasks scored higher and how many scored lower. Without a flag cost these are the same. With one, dropping a 0.045 cost on one task counted as much as passing a whole extra task, so the size of the cost made no difference.
+
+**What it affects.** Every cost arm so far: 14 of 48 decisions in the Dec 9 net-zero arm and 21 of 48 in the Dec 10 one differ from the plan. **All H2 results before this fix are invalid.** H1 is unaffected: all 192 decisions in groups 1 and 2 match. The calibration numbers are unaffected, because they involve no gate.
+
+**When it was found.** After seeing the Dec 10 results (`h2_practice`), while tracing a net-zero decision that had lost on points. Those results were: J, net zero − group 1 = +0.007; S1 −0.025; S2 −0.176.
+
+**The fix.** The gate now compares totals. The 6 net-zero runs are redone (`h2_fixed`) with the same penalty, seeds and group 1 runs. They are still practice: the measures, the 0.1 limit and the use of new pairs for the real test do not change.
