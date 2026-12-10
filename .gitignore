@@ -236,3 +236,6 @@ data/
 # Slide build artifacts
 docs/slides/node_modules/
 docs/slides/_render/
+
+# results fetched from the Modal volume
+results_modal/

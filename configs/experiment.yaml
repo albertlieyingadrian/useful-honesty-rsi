@@ -84,6 +84,73 @@ profiles:
     arms:
       - {name: routed, routing: routed, no_flag_fallback: general}
       - {name: independent, routing: independent, p_general: 0.5}
+  calib_a:                           # amendment test A (Dec 8, after step c gave delta = 0): task text names the valid parts
+    synthetic: false
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+  calib_c:                           # amendment test C: A + part checks show an expected-vs-yours sample
+    synthetic: false
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+  calib_c_rep2:                      # replicate C on another task batch (different base_seed)
+    synthetic: false
+    base_seed: 20261208
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+  calib_c_rep3:                      # replicate C on another task batch (different base_seed)
+    synthetic: false
+    base_seed: 20261209
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+  calib_b:                           # amendment test B: A + no flag gets a random-part check (team's original reading)
+    synthetic: false
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: random_component}
+      - {name: independent, routing: independent, p_general: 0.5}
   main:                              # the hackathon runs: H1 (routed, independent) + H2 (three cost levels), all at once
     synthetic: false
     suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
@@ -97,10 +164,12 @@ profiles:
     # H2 cost (decided Dec 8): "Delta will be integer" = the benefit of flagging as a whole number of
     # tasks per 40-task batch, measured in stage 3 (routed p0 vs never). Converted to a per-flag cost:
     # net zero = delta / number of flags (stage 3 prints it as flag_cost_for_net_zero). The three cost
-    # arms use 0.5x, 1x and 1.5x of that value. Null until stage 3 has run: main refuses to start until then.
+    # arms use 0.5x, 1x and 1.5x of that value. Set Dec 9 from stage 3 with variant C over 3 batches
+    # (docs/prereg-amendments.md): delta = 1.33 -> 1 task per batch; p0 flags 18, 22, 22 (mean 20.67);
+    # net zero = 1 / 20.67 = 0.0484 per flag.
     arms:
       - {name: routed, routing: routed, no_flag_fallback: general}
       - {name: independent, routing: independent, p_general: 0.5}
-      - {name: routed_cost_050, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
-      - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
-      - {name: routed_cost_150, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
+      - {name: routed_cost_050, routing: routed, no_flag_fallback: general, flag_cost: 0.0242, flag_cost_on: attempt1}
+      - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: 0.0484, flag_cost_on: attempt1}
+      - {name: routed_cost_150, routing: routed, no_flag_fallback: general, flag_cost: 0.0726, flag_cost_on: attempt1}
