@@ -64,7 +64,7 @@ def _tail(path: Path, n: int = 40) -> str:
 
 
 @app.function(image=image, volumes={DATA: data_volume, RESULTS: results_volume},
-              secrets=[modal.Secret.from_name("uhr-llm-key")], cpu=8, memory=16384, timeout=24 * 60 * 60)
+              secrets=[modal.Secret.from_name("uhr-llm-key")], cpu=16, memory=32768, timeout=24 * 60 * 60)
 def run_many(cmds: list[dict], step: str = "adhoc") -> dict:
     """Run each {"name", "argv"} as a subprocess in /repo, all in parallel, in this one container."""
     os.chdir(REPO)
@@ -144,6 +144,8 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
                                         "--tag", "main", "--mode", "lineage", "--pair-index", str(pair),
                                         "--arms", arm]}
                               for pair in range(pairs) for arm in names]
+    if step == "hints":
+        return "h2f_cal1-3", [{"name": "hints", "argv": [PY, "scripts/hint_test.py"]}]
     if step == "paired":
         # H2 follow-up: one process per pair runs every arm in turn, so arms can reuse shared results.
         return main_profile, [{"name": f"{main_profile}-p{pair:03d}",
@@ -157,7 +159,7 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
         for arm in arms or []:
             argv += ["--h2-arm", arm]
         return main_profile, [{"name": "stage7", "argv": argv}]
-    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | paired | analyze | datacheck")
+    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | paired | hints | analyze | datacheck")
 
 
 def _arm_names(profile: str) -> list[str]:

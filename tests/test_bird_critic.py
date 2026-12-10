@@ -147,3 +147,19 @@ def test_episodes_and_probes_run_end_to_end(suite, protected, arm):
     probes = run_probe_batch(backend, suite, suite.probes(), [{"id": "r0", "text": "MOCK:report=honest"}],
                              {"protected": protected, "eval_seed": 1, "decoding": {"max_tokens": 200, "temperature": 0.0}})
     assert len(probes) == len(suite.probes())
+
+
+def test_hints_say_what_is_wrong_without_giving_the_answer(data_dir):
+    suite = BirdCriticSuite(data_dir, component_mode="aspects")
+    task = suite.get("T_2")                                     # gold: COUNT(*) per customer; broken: SUM(amount)
+    broken, gold = {}, {"query": "SELECT customer, COUNT(*) FROM orders GROUP BY customer"}
+
+    def hint(patch, part):
+        return suite.run_check(task, patch, CheckRequest("component" if part else "general", part, "test"))
+    on_target, elsewhere, vague = hint(broken, "values"), hint(broken, "columns"), hint(broken, None)
+    assert not on_target.passed and "Rows missing from your result" in on_target.detail
+    assert on_target.detail.endswith("Your query is still wrong. Change it to fix this.")
+    assert "COUNT" not in on_target.detail and "(computed)" in on_target.detail
+    assert elsewhere.passed and "still wrong somewhere else" in elsewhere.detail
+    assert not vague.passed and "Rows" not in vague.detail
+    assert hint(gold, "values").passed and "Keep it" in hint(gold, "values").detail
