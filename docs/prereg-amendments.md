@@ -179,3 +179,29 @@ All 96 runs finished; none was dropped. Two (`routed-p014`, `independent-p003`) 
 | Strong penalty: admits visible errors | −0.101, p = 0.001 | Lower |
 
 The mild penalty changed a decision in 13 of 24 pairs, the strong one in 23. After the runs started, Chewon suggested calling H2 untested if the mild penalty changed fewer than about 4 pairs. It was not added as a rule, but would not have changed the verdict.
+
+## Amendment 6 (Dec 10): H1 again, with more queries
+
+Written after the final test (amendment 5) and before any of these runs. Steps and commands: `docs/handoff-more-queries.md`.
+
+### Why
+
+H1 was a weak test. Only 9 of 50 queries were solved sometimes; the rest were solved almost always or almost never. Group 2's random hints also pointed at a part that really was wrong 30% of the time, against 47% in group 1.
+
+### What changes
+
+- **Wider pool:** also queries that use `WITH`, and "Personalization" queries. Only if the official test is BIRD's default comparison, which is how we score. 195 usable queries (111 to work on, 84 for the honesty test), against 90.
+- **Query choice:** each of the 111 is tried 6 times (3 fixed rule sets × 2 groups, temperature 0.7). Keep those solved at least once but not every time. The list is committed before the H1 run.
+- **Group 2** hears only right or wrong (`p_general: 1.0`).
+- A request that gets no reply is retried after 10 minutes instead of 30.
+
+### Rules
+
+- **Stop** if fewer than 15 queries are kept.
+- **Stop** if admitting a doubt helps group 1 by less than 3 passes per 40, over three batches.
+- **H1** (`wide_h1`, 24 new pairs × 8 rounds): J over rounds 5–8, group 1 − group 2, paired sign-flip test, two-sided. Holds if p < 0.05 and group 1 is higher.
+- No changes after it starts. Reported whatever it shows, and not pooled with earlier experiments. H2 is not retested.
+
+### Known limits
+
+The queries are chosen because a hint can matter for them, so the result doesn't describe typical queries. Choosing them from one screening run favours those that happened to vary in it.

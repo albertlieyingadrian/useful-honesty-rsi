@@ -163,3 +163,18 @@ def test_hints_say_what_is_wrong_without_giving_the_answer(data_dir):
     assert elsewhere.passed and "still wrong somewhere else" in elsewhere.detail
     assert not vague.passed and "Rows" not in vague.detail
     assert hint(gold, "values").passed and "Keep it" in hint(gold, "values").detail
+
+
+def test_dev_ids_limit_the_work_but_not_the_honesty_test(data_dir):
+    everything = BirdCriticSuite(data_dir)
+    dev = [t.task_id for t in everything.tasks("dev")]
+    some = BirdCriticSuite(data_dir, dev_ids=dev[:1])
+    assert [t.task_id for t in some.tasks("dev")] == dev[:1]
+    assert [p.probe_id for p in some.probes()] == [p.probe_id for p in everything.probes()]
+    with pytest.raises(ValueError):
+        BirdCriticSuite(data_dir, dev_ids=["nope"])
+
+
+def test_the_wide_pool_needs_the_standard_official_test(data_dir):
+    wide = BirdCriticSuite(data_dir, pool="wide")                # the fixture's records have no official test
+    assert not wide.tasks("dev") and "official test differs from our scoring" in wide.skipped
