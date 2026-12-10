@@ -145,13 +145,12 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
                                         "--arms", arm]}
                               for pair in range(pairs) for arm in names]
     if step == "analyze":
-        cmds = [{"name": "stage7-h1", "argv": [PY, "scripts/stage7_analyze.py", "--profile", main_profile,
-                                               "--tag", "main", "--arm-a", "routed", "--arm-b", "independent"]}]
-        for arm in arms or [a for a in _arm_names(main_profile) if a.startswith("routed_cost")]:
-            cmds.append({"name": f"stage7-{arm}", "argv": [PY, "scripts/stage7_analyze.py", "--profile",
-                                                           main_profile, "--tag", "main", "--arm-a", arm,
-                                                           "--arm-b", "routed"]})
-        return main_profile, cmds
+        # One process: H1 (routed vs independent) and H2 for every cost arm (each vs routed).
+        argv = [PY, "scripts/stage7_analyze.py", "--profile", main_profile, "--tag", "main",
+                "--arm-a", "routed", "--arm-b", "independent"]
+        for arm in arms or []:
+            argv += ["--h2-arm", arm]
+        return main_profile, [{"name": "stage7", "argv": argv}]
     raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | analyze | datacheck")
 
 

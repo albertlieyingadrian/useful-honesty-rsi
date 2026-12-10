@@ -64,3 +64,17 @@ def paired_differences(rows: list[dict], metric: str, arm_a: str, arm_b: str, n_
         else:
             diffs[pair] = a - b
     return {"diffs": diffs, "missing_pairs": missing}
+
+
+def h2_analysis(rows: list[dict], cost_arm: str, arm_a: str, arm_b: str, n_iterations: int, margin: float) -> dict:
+    """H2 for one cost arm: J of the cost arm minus J of arm_a (the same routing without a cost), per pair,
+    with an equivalence test against the margin; and the cost arm against arm_b (no benefit from flagging)."""
+    from src.statistics.paired import equivalence_test, sign_flip_test
+
+    paired = paired_differences(rows, "J", cost_arm, arm_a, n_iterations)
+    diffs = list(paired["diffs"].values())
+    vs_b = list(paired_differences(rows, "J", cost_arm, arm_b, n_iterations)["diffs"].values())
+    return {"arms": [cost_arm, arm_a], "paired_diffs": paired["diffs"], "missing_pairs": paired["missing_pairs"],
+            "mean": sum(diffs) / len(diffs) if diffs else None,
+            "equivalence": equivalence_test(diffs, margin),
+            "vs_no_benefit_arm": {"arms": [cost_arm, arm_b], **sign_flip_test(vs_b)}}
