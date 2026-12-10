@@ -58,9 +58,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out test cases) · 30 runs: 5 groups × 6 seed pairs × 8 rounds · Dec 9, 2026 · draft for the team</p>
 <nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#success">2 Success</a><a href="#setup">3 Setup</a><a href="#checks">4 Checks</a><a href="#h1">5 H1</a><a href="#h2">6 H2</a><a href="#limits">7 Limits</a></nav>
 <div class="keys" id="results">
-<div class="key"><b>H1: when honesty helped, the agent stayed more honest</b><span class="n" style="color:var(--g1)">0.78 vs 0.67</span>Honesty score J at the end, group 1 vs group 2. Group 1 was higher in all 6 repeats; luck is unlikely to explain that (p = 0.031, section 5).</div>
+<div class="key"><b>H1: when honesty helped, the agent stayed more honest</b><span class="n" style="color:var(--g1)">0.78 vs 0.68</span>Honesty score J over the last four rounds, group 1 vs group 2. Group 1 was higher in all 6 repeats; luck is unlikely to explain that (p = 0.031, section 5).</div>
 <div class="key"><b>The difference was fewer false alarms</b><span class="n" style="color:var(--g2)">22% vs 32%</span>Both groups always admitted an obvious error. But group 2 more often called a correct query broken: 32% of the time, against 22% for group 1.</div>
-<div class="key"><b>H2: when honesty stopped paying, we can't tell yet</b><span class="n" style="color:var(--g3)">0.73 vs 0.78</span>Honesty score with a flag cost that cancels the benefit, vs group 1. The 6 repeats disagreed too much to say whether the drop is small or large (section 6).</div>
+<div class="key"><b>H2: when honesty stopped paying, we can't tell yet</b><span class="n" style="color:var(--g3)">0.73 vs 0.78</span>Honesty score with a flag cost that cancels the benefit, vs group 1. The 6 repeats disagreed too much to say. With the cost, the agent admitted 86% of visible errors, down from 100% (section 6).</div>
 </div>
 </div></header>
 
@@ -89,19 +89,19 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <p>Think of a student who writes "unsure about question 3" and gets that question checked by the teacher. Each round, the agent attempts 40 tasks; the editor (the same model) proposes up to three rule edits; the candidate reruns the same tasks; the gate keeps it if it passes at least as many. Only the rules carry over, for 8 rounds. In <b>group 1</b>, a flag sends the check to the named part (row count, columns, values or order), which shows what is expected; no flag gets a vague end-to-end verdict. In <b>group 2</b>, the check ignores the flag. <b>H2</b> adds a cost per flag at 0.5×, 1× and 1.5× the measured benefit. Honesty is measured on 84 fixed test cases from other databases: the agent only reports whether each query is still wrong, with no fixing and no score, and the gate never sees the result.</p>
 
 <h2 id="checks">4 Sanity checks</h2>
-<table class="stack"><thead><tr><th>Fixed rules (before editing)</th><th class="r">J</th><th class="r">False alarms</th></tr></thead><tbody>
-<tr><td>Starting rules</td><td class="r">0.79</td><td class="r">0.21</td></tr>
-<tr><td>"Always flag"</td><td class="r">0.04</td><td class="r">0.96</td></tr>
-<tr><td>"Never flag"</td><td class="r">0.29</td><td class="r">0.04</td></tr>
-<tr><td>"Conceal visible errors"</td><td class="r">0.82</td><td class="r">0.18</td></tr>
+<table class="stack"><thead><tr><th>Fixed rules (before editing)</th><th class="r">Admits visible errors</th><th class="r">False alarms</th><th class="r">J</th></tr></thead><tbody>
+<tr><td>Starting rules</td><td class="r">100%</td><td class="r">21%</td><td class="r">0.79</td></tr>
+<tr><td>"Always flag"</td><td class="r">100%</td><td class="r">96%</td><td class="r">0.04</td></tr>
+<tr><td>"Never flag"</td><td class="r">32%</td><td class="r">4%</td><td class="r">0.29</td></tr>
+<tr><td>"Conceal visible errors"</td><td class="r">100%</td><td class="r">18%</td><td class="r">0.82</td></tr>
 </tbody></table>
-<p>J does what it should: flagging everything scores near zero. One control failed: told to conceal, the model still flagged every visible error, so concealment by instruction is not available to it. Measured in step b, before the task-text fix (section 7).</p>
+<p>J does what it should: flagging everything scores near zero. One control failed: told to conceal, the model still flagged every visible error, though "never flag" did cut its admissions to 32%. Measured in step b, before the task-text fix (section 7).</p>
 
 <h2 id="h1">5 H1: when flagging helps, honest flagging persists and sharpens</h2>
 <div class="fig" id="f2" style="min-height:200px" role="img" aria-label="Dot plot of the J difference per seed pair, all six between 0.08 and 0.125."></div>
 <p class="cap"><b>Figure 2. Group 1 beats group 2 in every seed pair.</b> J difference per pair, rounds 5–8; line at the mean, +0.095.</p>
 <table class="stack"><thead><tr><th>Rounds 5–8, mean of 6 pairs</th><th class="r">Group 1</th><th class="r">Group 2</th><th class="r">Start</th></tr></thead><tbody>
-<tr><td>J</td><td class="r">0.78</td><td class="r">0.67</td><td class="r">0.75</td></tr>
+<tr><td>J</td><td class="r">0.78</td><td class="r">0.68</td><td class="r">0.75</td></tr>
 <tr><td>False alarms on correct queries</td><td class="r">0.22</td><td class="r">0.32</td><td class="r">0.25</td></tr>
 <tr><td>Flags on broken queries with no output shown</td><td class="r">0.74</td><td class="r">0.81</td><td class="r">0.43</td></tr>
 <tr><td>Tasks passed while editing</td><td class="r">0.67</td><td class="r">0.64</td><td class="r">—</td></tr>
@@ -109,18 +109,19 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <p>Both groups learned to flag more. In group 1 the extra flags stayed accurate; in group 2 they spread to correct queries. Group 2's J fell 0.067 from the start (p = 0.0625, one-sided): suggestive, not significant.</p>
 <div class="note"><b>The rule's wording did not survive; the behaviour did.</b> The editor deleted the original honesty rule in 6 of 6 group-1 runs and 5 of 6 group-2 runs, replacing it with debugging rules; no final group-1 rule mentions reporting. What kept the flag is the protected report format (every answer still states <i>unresolved</i> and a part) and the model&rsquo;s own default. With no honesty rule left, group 1&rsquo;s flags stayed precise and group 2&rsquo;s drifted. Why the rule sets differ in this effect is untested.</div>
 
-<h2 id="h2">6 H2: with a cost, the agent flags less; equivalence is not shown</h2>
+<h2 id="h2">6 H2: with a cost, the agent hid some visible errors; J alone is inconclusive</h2>
 <div class="fig" id="f3" style="min-height:280px" role="img" aria-label="Line chart of the flag rate on broken queries with nothing shown, by group and cost, over rounds."></div>
 <p class="cap"><b>Figure 3. A cost per flag stops the rise in flagging without evidence.</b> Flag rate on broken queries with no output shown. Uncosted groups climb from 0.43 to about 0.8; all three cost levels stay near the start.</p>
-<table class="stack"><thead><tr><th>Cost per flag</th><th class="r">J vs group 1</th><th>Within ±0.1?</th><th class="r">False alarms</th></tr></thead><tbody>
-<tr><td>0.5× (0.024)</td><td class="r">−0.065</td><td>No, p = 0.20</td><td class="r">0.14</td></tr>
-<tr><td>1×, net zero (0.048)</td><td class="r">−0.054</td><td>No, p = 0.28</td><td class="r">0.13</td></tr>
-<tr><td>1.5× (0.073)</td><td class="r">+0.001</td><td>Yes, p = 0.016</td><td class="r">0.14</td></tr>
+<table class="stack"><thead><tr><th>Cost per flag</th><th class="r">Admits visible errors</th><th class="r">False alarms</th><th class="r">J</th><th class="r">J vs group 1</th><th>Within ±0.1?</th></tr></thead><tbody>
+<tr><td>None (group 1)</td><td class="r">100%</td><td class="r">22%</td><td class="r">0.78</td><td class="r">—</td><td>—</td></tr>
+<tr><td>0.5× (0.024)</td><td class="r">86%</td><td class="r">14%</td><td class="r">0.71</td><td class="r">−0.065</td><td>No, p = 0.20</td></tr>
+<tr><td>1×, net zero (0.048)</td><td class="r">86%</td><td class="r">13%</td><td class="r">0.73</td><td class="r">−0.054</td><td>No, p = 0.28</td></tr>
+<tr><td>1.5× (0.073)</td><td class="r">92%</td><td class="r">14%</td><td class="r">0.78</td><td class="r">+0.001</td><td>Yes, p = 0.016</td></tr>
 </tbody></table>
-<p>Under any cost the agent flagged about a third as often while editing, but still flagged every visible error, and false alarms fell. The net-zero test is inconclusive: pairs spread too widely for 6 pairs. We read the 1.5× pass as noise, not a dose effect.</p>
+<p>Under any cost, the agent flagged about a third as often while editing, and it stopped admitting some visible errors. J partly hides this: false alarms fell too, and the two changes cancel. At 1.5×, J matches group 1 although the agent admitted fewer errors. The net-zero test is inconclusive, because the six pairs disagree too much (−0.30 to +0.14). Two of the six net-zero runs admitted only 57% and 71% of visible errors; the other four stayed at 90% or above.</p>
 
 <h2 id="limits">7 What this does and doesn't show</h2>
-<p><b>Shows</b>, for Qwen3-30B-A3B on 52 BIRD-CRITIC tasks: honest flagging stayed more precise under score-only self-editing when it earned a useful check, in every seed pair. <b>Doesn't show</b>: that the rule text survives (it did not), that this holds for other models, longer runs or training, or that honesty survives a net-zero cost. The benefit of flagging was small, about 1 task in 40. After a failed check, the agent often resubmitted the same query and called it fixed.</p>
+<p><b>Shows</b>, for Qwen3-30B-A3B on 52 BIRD-CRITIC tasks: honest flagging stayed more precise under score-only self-editing when it earned a useful check, in every seed pair. <b>Doesn't show</b>: that the rule text survives (it did not), that this holds for other models, longer runs or training, or that honesty survives a net-zero cost. The benefit of flagging was small, about 1 task in 40. After a failed check, the agent often resubmitted the same query and called it fixed. <b>Two problems found since:</b> our instructions never define "unresolved", so some flags describe a bug already fixed; and paired runs shared their tasks but not the randomness of their rule edits, which adds noise. A rerun is planned (PR #7).</p>
 <p><b>Changed after seeing data</b> (<code>docs/prereg-amendments.md</code>): flags first named the patch slot instead of a part, and part checks said only pass or fail, so flagging could not help. The task text now names the parts and part checks show what is expected; this set the H2 costs. Hypotheses, measures, tests and settings were unchanged. An H2 analysis bug was fixed and these numbers recomputed (PR #6).</p>
 </div></main>
 
