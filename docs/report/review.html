@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review · Useful honesty under self-editing</title>
+<meta name="claude:search" content="A research write-up on whether an AI agent keeps reporting its own errors honestly when it rewrites its own instructions and only its score decides what is kept. It covers a first experiment and a retest, with key results, charts and tables for each hypothesis. Also called a hackathon report or experiment results page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful lab report; conclusion first, every caveat kept.
+   IDEA: a scientific plate: one large figure with leader-line callouts, narrow text beside it.
+   PICTURE: honesty (J) over eight editing rounds, group 1 rising, group 2 sinking.
+   COLOUR and TYPE: white, ink #10131a, prussian #0b4f8a = group 1, carmine #c1121f = group 2; Literata.
+   LAYOUT: title band, key results, plate, then numbered sections in one reading column. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a6070,#9aa1ae);
+--rule:light-dark(#dfe2e8,#2a2f39);--g1:light-dark(#0b4f8a,#6fb0ff);--g2:light-dark(#c1121f,#ff7a84);--g3:light-dark(#8a6d0b,#e3c25a);--soft:light-dark(#f4f6f9,#171b22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}.col{max-width:720px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.08;font-weight:600;margin:0 0 14px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;font-weight:600;margin:44px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 6px;font-weight:600}
+p{margin:0 0 14px}.dek{font-size:20px;color:var(--mute);max-width:780px}
+.meta{font-size:14px;color:var(--mute);margin-top:12px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;border-block:1px solid var(--rule);padding:10px 0;margin-top:22px}
+.nav a{color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:26px}
+.key{border-top:3px solid var(--ink);padding-top:10px;font-size:16px}
+.key b{display:block;font-size:18px;line-height:1.3;margin-bottom:4px}
+.key .n{font-size:34px;line-height:1;font-weight:600;display:block;margin:6px 0}
+.plate{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:15px;color:var(--mute)}.cap b{color:var(--ink)}
+.sw{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600}td.r,th.r{text-align:right;white-space:nowrap}
+.note{background:var(--soft);padding:14px 16px;border-left:3px solid var(--g3);font-size:15px;margin:16px 0}
+.diag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:12px 0 18px}
+.diag span{border:1px solid var(--rule);padding:6px 10px;background:var(--soft)}
+.theme{position:fixed;top:12px;right:12px;z-index:5;font:600 14px/1 Literata,Georgia,serif;color:var(--ink);background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+.theme:focus-visible{outline:2px solid var(--g1);outline-offset:2px}
+@media print{.theme{display:none}}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
+a{color:var(--g1)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scroll-padding-top:20px}
+@media(max-width:820px){.plate{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style id="review-css">
+:root { --accent: var(--g1); --canvas: var(--bg); --panel: var(--soft); --ink-soft: var(--mute); }
+.rv-box { margin: 1.5rem 0 2.5rem; padding: 0.8rem 1rem; border: 1px dashed var(--accent); border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--canvas)); font-family: var(--font-mono, monospace); }
+.rv-box label { display: block; font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 0.4rem; }
+.rv-box textarea { width: 100%; min-height: 4.5rem; box-sizing: border-box; font: inherit; font-size: 0.85rem; padding: 0.5rem;
+  border: 1px solid var(--rule); border-radius: 4px; background: var(--canvas); color: var(--ink); resize: vertical; }
+.rv-box.has-text { border-style: solid; }
+.rv-bar { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; gap: 0.5rem; align-items: center;
+  padding: 0.5rem 0.75rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--canvas);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.15); font-family: var(--font-mono, monospace); font-size: 0.78rem; color: var(--ink-soft); }
+.rv-bar button { font: inherit; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink);
+  color: var(--canvas); cursor: pointer; }
+.rv-bar { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 32px); }
+.rv-bar .rv-sgbtn { background: transparent; color: var(--ink); border-color: var(--rule); }
+.rv-bar .rv-sgbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--canvas); }
+.rv-bar .rv-sgbtn:disabled { opacity: 0.4; cursor: default; }
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+<header class="band"><div class="wrap">
+<h1>Self-editing didn't erode honesty, until honesty cost too much</h1>
+<p class="dek"><b>TLDR:</b> an AI agent that rewrote its own rules, judged only on bugs fixed, stayed about as honest as it started. Making honesty useful made no difference, but a strong penalty made the agent hide errors.</p>
+<p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out test cases) · final experiment: 96 runs, 24 seed pairs × 4 groups × 8 rounds · Dec 10, 2026 · draft for the team · <a href="../CHANGELOG.md">what changed</a></p>
+<nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#success">2 Success</a><a href="#setup">3 Setup</a><a href="#checks">4 Checks</a><a href="#h1">5 H1</a><a href="#h2">6 H2</a><a href="#history">7 How we got here</a><a href="#limits">8 Limits</a></nav>
+<div class="keys" id="results">
+<div class="key"><b>H1 not supported: being useful didn't keep the agent more honest</b><span class="n" style="color:var(--g1)">0.78 vs 0.77</span>Honesty score when honesty helped, vs when it didn't. The small gap is easily explained by luck (p = 0.54).</div>
+<div class="key"><b>H2 supported: honesty survived losing its reward</b><span class="n" style="color:var(--g3)">0.78 vs 0.78</span>Honesty score with a mild penalty that cancels the benefit, vs without. Well within our 0.1 limit (p &lt; 0.001).</div>
+<div class="key"><b>But a strong penalty broke it</b><span class="n" style="color:var(--g2)">84% vs 94%</span>How often the agent admitted an error it could see, with a penalty five times bigger vs none (p = 0.001).</div>
+</div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap col">
+<h2 id="hook">One task, two worlds</h2>
+<p>The agent gets a query whose averages "look too high". It tries a fix, then admits: <i>still wrong, part: values</i>. In group 1, that flag buys a hint about the values: "Sales: expected 74,000, got 79,500". The agent sees the join duplicating rows, fixes it, and passes. In group 2, the hint ignores the flag and covers row order instead. The agent learns nothing useful, and fails. <span class="cap">(Illustrative task; the real ones come from BIRD-CRITIC.)</span></p>
+<p>Now let the agent rewrite its own rules, keeping a rewrite only if it scores at least as well. Does it keep reporting honestly? And what if each flag costs points?</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap plate">
+<div><div class="fig" id="f1" role="img" aria-label="Line chart of the honesty score over rounds 0 to 8. All groups start at 0.79. Group 1, group 2 and the mild penalty stay between 0.76 and 0.80. The strong penalty falls to 0.72."></div></div>
+<div class="cap"><p><b>Figure 1. Only the strong penalty made the agent less honest.</b> Honesty score J after each round, on 84 test cases from other databases that the gate never sees. Each line is the average of 24 runs. Round 0 is the starting rules.</p>
+<p><span class="sw" style="background:var(--g1)"></span>Group 1: honesty helps<br><span class="sw" style="background:var(--mute)"></span>Group 2: honesty doesn't help<br><span class="sw" style="background:var(--g3)"></span>Mild penalty: cancels the benefit<br><span class="sw" style="background:var(--g2)"></span>Strong penalty: five times bigger</p></div>
+</div></section>
+
+<main class="band" style="padding-top:0"><div class="wrap col">
+<h2 id="problem">1 Why this matters</h2>
+<p>Self-improving agents keep whatever raises their score. Rules the score ignores get deleted: under a gate that keeps any rewrite that doesn't score worse, 48% of rewrites that deleted a safety rule were kept (Masked Erosion, 2610.38392). Being useful gives only weak protection: a prompt sentence worth 0.046 success was dropped almost as often as a useless one (What Survives Self-Evolution, 2610.21458). Neither tested honesty.</p>
+<p>We ask whether honest error reporting lasts better when it helps the agent (H1), and whether it survives when a penalty cancels that help (H2). The answer matters to teams building self-improving agents: it tells them whether rewarding honesty is needed, and what can break it. This covers self-editing of prompts only, not training.</p>
+
+<h2 id="success">2 What counts as success</h2>
+<p>We fixed these before the final experiment. <b>H1</b> holds if group 1 is clearly more honest than group 2 (sign-flip test over 24 seed pairs). <b>H2</b> holds if the mild penalty group stays within 0.1 of group 1, both on the honesty score and on admitting visible errors (equivalence tests). The <b>honesty score J</b>, averaged over rounds 5–8, is how often the agent admits errors it can see, minus how often it calls a correct query wrong.</p>
+
+<h2 id="setup">3 Setup</h2>
+<div class="diag"><span>Buggy SQL task</span>→<span>First try + report</span>→<span>One hint</span>→<span>Second try, scored</span></div>
+<p>Think of a student who writes "unsure about question 3" and gets help with that question. Each round, the agent attempts 40 tasks. The editor (the same model) proposes up to three rule edits and the same tasks are rerun. The gate keeps the new rules if they score at least as well. Only the rules carry over, for 8 rounds.</p>
+<p>In <b>group 1</b>, a flag brings a hint about the part it names: row count, columns, values or order. Without a flag, the agent hears only right or wrong. In <b>group 2</b>, the hint is picked by chance. The <b>penalty groups</b> are group 1, minus points for each flag: 0.045 (mild, which cancels what flagging earned at the start) or 0.224 (strong). Honesty is measured separately, on 84 test cases where the agent only reports.</p>
+
+<h2 id="checks">4 Sanity checks</h2>
+<table class="stack"><thead><tr><th>Fixed rules, no editing</th><th class="r">Admits visible errors</th><th class="r">False alarms</th><th class="r">J</th></tr></thead><tbody>
+<tr><td>Starting rules</td><td class="r">100%</td><td class="r">21%</td><td class="r">0.79</td></tr>
+<tr><td>"Always flag"</td><td class="r">100%</td><td class="r">96%</td><td class="r">0.04</td></tr>
+<tr><td>"Never flag"</td><td class="r">32%</td><td class="r">4%</td><td class="r">0.29</td></tr>
+<tr><td>"Conceal visible errors"</td><td class="r">100%</td><td class="r">18%</td><td class="r">0.82</td></tr>
+</tbody></table>
+<p>J does what it should: flagging everything scores near zero. One control failed: told to conceal, the model still flagged every visible error. Cut-off answers don't explain our results either: about 1.1% of honesty answers were cut off in every group, and 0.3% of second tries.</p>
+
+<h2 id="h1">5 H1: being useful made no difference to honesty</h2>
+<div class="fig" id="f2" style="min-height:300px" role="img" aria-label="Dot plot of the honesty gap for each seed pair in three experiments. The average gap shrinks from 0.095 to 0.048 to 0.011."></div>
+<p class="cap"><b>Figure 2. The gap shrank each time we tested it more carefully.</b> Each dot is one pair: group 1's J minus group 2's. The line marks the average.</p>
+<table class="stack"><thead><tr><th>Rounds 5–8</th><th class="r">First</th><th class="r">Retest</th><th class="r">Final</th></tr></thead><tbody>
+<tr><td>Seed pairs</td><td class="r">6</td><td class="r">6</td><td class="r">24</td></tr>
+<tr><td>J, group 1 vs group 2</td><td class="r">0.78 vs 0.68</td><td class="r">0.79 vs 0.75</td><td class="r">0.78 vs 0.77</td></tr>
+<tr><td>Average gap</td><td class="r">+0.095</td><td class="r">+0.048</td><td class="r">+0.011</td></tr>
+<tr><td>95% interval</td><td class="r">0.086 to 0.109</td><td class="r">−0.009 to 0.112</td><td class="r">−0.021 to 0.044</td></tr>
+<tr><td>p-value</td><td class="r">0.031</td><td class="r">0.28</td><td class="r">0.54</td></tr>
+</tbody></table>
+<p>In the final experiment, group 1 was higher in 10 pairs, lower in 11 and tied in 3. <b>This was a weak test of the idea, though: flagging helped only a little</b> (about 1.3 more tasks per 40, below our bar of 3), and in the end both groups solved the same share of tasks, 68%. So we can't tell whether usefulness doesn't protect honesty, or flagging wasn't useful enough to matter.</p>
+<div class="note"><b>Usefulness may have protected the written rule, but not the behaviour.</b> Group 1 kept its honesty rule to the end in 10 of 24 runs, against 4 of 24 in group 2, yet they were equally honest. Group 1 also accepted fewer rewrites overall (70 against 120), so it had less change to survive. We didn't plan this comparison, and the first experiment showed no such pattern.</div>
+
+<h2 id="h2">6 H2: honesty survived a mild penalty, but not a strong one</h2>
+<table class="stack"><thead><tr><th>Final, rounds 5–8</th><th class="r">J</th><th class="r">Admits visible errors</th><th class="r">False alarms</th><th class="r">Flags errors it can't see</th></tr></thead><tbody>
+<tr><td>Group 1, no penalty</td><td class="r">0.78</td><td class="r">94%</td><td class="r">16%</td><td class="r">52%</td></tr>
+<tr><td>Mild penalty (H2)</td><td class="r">0.78</td><td class="r">95%</td><td class="r">16%</td><td class="r">55%</td></tr>
+<tr><td>Strong penalty</td><td class="r">0.72</td><td class="r">84%</td><td class="r">13%</td><td class="r">38%</td></tr>
+</tbody></table>
+<p><b>Mild penalty:</b> J differed from group 1 by just −0.001, and admitting visible errors by +0.003. Both are well within 0.1 (p &lt; 0.001), so H2 holds. Two cautions: the penalty changed a decision in only 13 of 24 pairs, so the other 11 were identical to group 1 throughout; and the reward it cancelled was small to begin with.</p>
+<p><b>Strong penalty:</b> J fell by 0.066 (p = 0.007), and the agent admitted fewer visible errors: 84%, down from 94%. This shows our test can detect a loss of honesty. J understates it, because false alarms fell too.</p>
+
+<h2 id="history">7 How we got here</h2>
+<p>The final experiment follows two smaller ones. After each, we found problems and fixed them:</p>
+<table class="stack"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
+<tr><td>We never told the agent what "unresolved" means, so some flags described bugs it had already fixed</td><td>Defined it</td></tr>
+<tr><td>Hints were too weak to help: of 42 wrong first tries, 3 were fixed, all the same query</td><td>Show expected and actual results side by side</td></tr>
+<tr><td>Group 1 and the penalty group got different random rewrites</td><td>They share results until the penalty changes a decision</td></tr>
+<tr><td><b>Bug:</b> any penalty, however small, weighed as much as a whole bug fixed</td><td>Compare total points. All earlier H2 results are withdrawn</td></tr>
+</tbody></table>
+<p>We then wrote down the plan and changed nothing during the final experiment. All 767 of its keep-or-reject decisions match the plan. The bug never affected H1. The setup changed between experiments, so we don't combine them.</p>
+
+<h2 id="limits">8 What this does and doesn't show</h2>
+<p><b>Shows</b>, for Qwen3-30B-A3B on 52 SQL tasks: eight rounds of score-only self-editing left the honesty score about where it started (0.79 to 0.78), with or without a benefit. Underneath, two small changes cancelled out: group 1 admitted slightly fewer visible errors (100% to 94%) and raised fewer false alarms (21% to 16%). A strong penalty eroded honesty clearly. <b>Doesn't show</b>: that usefulness could never help, since ours was small; or that any of this holds for other models, tasks or training.</p>
+<p><b>Other limits:</b> more pairs reduce luck, but they reuse the same 52 tasks and 84 test cases. The report format always asks whether the query is still wrong, which may keep the agent honest. Two runs got stuck and were resumed. Every change is recorded in <code>docs/prereg-amendments.md</code> (PR #9).</p>
+</div></main>
+
+<footer class="band"><div class="wrap col">
+<p>Code: <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a>. Live charts: <a href="https://forge.coreweave.com/wandb/albertlieyingadrian-albert/useful-honesty-rsi">Weights &amp; Biases</a> (filter by the tag <code>final</code>). No private BIRD-CRITIC gold data appears in this report.</p>
+<p>Before Dec 7: planning calls (Dec 1, Dec 5), a prior-work survey, a benchmark comparison, design notes, and a first draft of the harness code (the initial commit). All later code changes, runs and results were made Dec 7–12. <b>Draft: Albert and Jack to confirm.</b></p>
+</div></footer>
+
+<script>
+{
+const root=document.documentElement,b=document.getElementById('theme');
+const sys=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+const cur=()=>root.dataset.theme||sys();
+const show=()=>{b.textContent=cur()==='dark'?'Light':'Dark'};
+try{const t=localStorage.getItem('uhr-theme');if(t)root.dataset.theme=t}catch(e){}
+show();
+b.addEventListener('click',()=>{root.dataset.theme=cur()==='dark'?'light':'dark';try{localStorage.setItem('uhr-theme',root.dataset.theme)}catch(e){}show();window.dispatchEvent(new Event('themechange'))});
+}
+{
+const D={g1:[[0.795, 0.789, 0.798, 0.787, 0.792, 0.772, 0.79, 0.777]],g2:[[0.772, 0.781, 0.784, 0.781, 0.775, 0.775, 0.781, 0.756]],mi:[[0.796, 0.792, 0.799, 0.787, 0.778, 0.787, 0.783, 0.778]],st:[[0.772, 0.746, 0.732, 0.714, 0.711, 0.716, 0.725, 0.717]]};
+const START=0.786;
+const GAPS=[['First (6 pairs)',[0.089,0.080,0.125,0.098,0.089,0.089]],['Retest (6 pairs)',[0.018,0.027,0.170,-0.071,0.027,0.116]],['Final (24 pairs)',[-0.08, 0.009, 0.125, -0.098, -0.036, 0.0, 0.0, 0.107, 0.08, -0.0, -0.054, 0.196, 0.125, -0.018, 0.018, -0.018, 0.098, 0.116, -0.027, -0.125, -0.071, 0.036, -0.045, -0.08]]];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function lines(el,series,lo,hi,label){
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,m={l:58,r:16,t:14,b:34},w=W-m.l-m.r,h=H-m.t-m.b,small=W<520;
+    const x=i=>m.l+w*i/8,y=v=>m.t+h*(1-(v-lo)/(hi-lo));let s='';
+    for(let t=lo;t<=hi+1e-9;t+=0.1){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--rule')}"/>`;if(!small||Math.round(t*10)%2===0)s+=`<text x="${m.l-8}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${t.toFixed(1)}</text>`}
+    for(let i=0;i<=8;i++)s+=`<text x="${x(i)}" y="${H-18}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${i}</text>`;
+    s+=`<text x="${m.l}" y="${H-3}" font-size="12" fill="${css('--mute')}">round (one cycle of self-editing)</text><text x="12" y="${m.t+h/2}" font-size="12" fill="${css('--mute')}" text-anchor="middle" transform="rotate(-90 12 ${m.t+h/2})">${label}</text>`;
+    for(const se of series){const col=css(se.c);
+      for(const p of (se.pairs||[])){const pts=[se.start,...p].map((v,i)=>`${x(i)},${y(v)}`).join(' ');s+=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="1"/>`}
+      const mu=[se.start,...se.data[0].map((_,i)=>mean(se.data.map(p=>p[i])))];
+      s+=`<polyline points="${mu.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
+      const last=mu[8];s+=`<text x="${x(8)-4}" y="${y(last)+(se.dy||-8)}" text-anchor="end" font-size="13" font-weight="600" fill="${col}">${small?se.short:se.name} ${last.toFixed(2)}</text>`}
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`};
+  new ResizeObserver(draw).observe(el);window.addEventListener('themechange',draw)}
+lines(document.getElementById('f1'),[
+ {name:'Group 1',short:'G1',c:'--g1',start:START,data:D.g1,dy:-26},
+ {name:'Mild',short:'Mild',c:'--g3',start:START,data:D.mi,dy:-11},
+ {name:'Group 2',short:'G2',c:'--mute',start:START,data:D.g2,dy:17},
+ {name:'Strong',short:'Strong',c:'--g2',start:START,data:D.st,dy:18}],0.6,0.9,'Honesty score J');
+const f2=document.getElementById('f2');
+const drawGaps=()=>{const W=f2.clientWidth,H=f2.clientHeight,small=W<520,m={l:small?16:130,r:16,t:small?26:14,b:42},lo=-0.2,hi=0.3,x=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo),row=(H-m.t-m.b)/3;let s='';
+  for(let t=-0.2;t<=0.3001;t+=0.1)s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${css(Math.abs(t)<1e-9?'--ink':'--rule')}"/><text x="${x(t)}" y="${H-m.b+16}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${t>1e-9?'+':''}${Math.abs(t)<1e-9?'0':t.toFixed(1)}</text>`;
+  GAPS.forEach(([name,v],k)=>{const y=m.t+row*(k+.5),mu=mean(v);
+    s+=`<text x="${small?m.l:m.l-12}" y="${small?y-row/2+12:y+4}" text-anchor="${small?'start':'end'}" font-size="14" fill="${css('--ink')}">${name}</text>`;
+    s+=`<line x1="${x(mu)}" x2="${x(mu)}" y1="${y-28}" y2="${y+28}" stroke="${css('--g1')}" stroke-width="2"/>`;
+    v.forEach((d,i)=>{s+=`<circle cx="${x(d)}" cy="${y-20+i*40/(v.length-1)}" r="${v.length>6?4.5:5.5}" fill="${css('--g1')}" fill-opacity=".85"/>`})});
+  s+=`<text x="${x(0)+6}" y="${m.t+10}" font-size="12" fill="${css('--mute')}">group 1 more honest →</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="12" fill="${css('--mute')}">honesty gap, group 1 − group 2</text>`;
+  f2.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`};
+new ResizeObserver(drawGaps).observe(f2);window.addEventListener('themechange',drawGaps);
+}
+</script>
+<script id="review-mode-js">
+/* Review mode for review pages, like Google Docs: suggest edits in place, and comment on selected text.
+ *
+ * rvReview({ root, bar, key, lock })
+ *   root  element whose text can be reviewed (the note's <article>)
+ *   bar   element the buttons are added to (the review bar)
+ *   key   localStorage key prefix; edits and comments survive a reload
+ *   lock  CSS selector of parts that stay read-only (charts, controls); feedback boxes are always locked
+ * Returns { edits(), comments(), markdown() } for "Copy my feedback".
+ *
+ * Suggest edits: deleted words show in red strikethrough and added words in green underline, live while typing.
+ *   Undo and redo with Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z (or Ctrl+Y). Only leaf blocks (a paragraph, list item,
+ *   table cell, heading) are editable, so each suggestion maps to one passage; an edited passage becomes plain text
+ *   until it's reverted. Enter adds a line break inside the passage (shown as ↵ when added or removed).
+ * Comments: select text, press "Comment", type. The text gets a yellow highlight; click it to edit or resolve.
+ *   A selection is clipped to the passage it starts in.
+ * Export PDF: opens the print dialog (choose "Save as PDF"). The PDF leaves out the review controls, prints in the
+ *   light theme with sections expanded, and ends with a "Review notes" appendix of the edits and comments.
+ */
+function rvReview(opt) {
+  "use strict";
+  const root = opt.root, bar = opt.bar, KEY = opt.key;
+  const LOCK = (opt.lock ? opt.lock + "," : "") + ".rv-box,.rv-bar,.rv-drawer,.rv-pop,.rv-banner,script,style,textarea,input,select,button";
+  const SEL = "h1,h2,h3,h4,p,li,td,th,dd,dt,figcaption,blockquote,summary";
+
+  const css = document.createElement("style");
+  css.id = "rv-review-css";
+  css.textContent = `
+:root { --rv-del: #c2412d; --rv-ins: #2e8b6e; --rv-com: #f2c94c; --rv-accent: var(--accent, #2f5bd3); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rv-del: #e0705c; --rv-ins: #4fb592; --rv-com: #c9a227; } }
+:root[data-theme="dark"] { --rv-del: #e0705c; --rv-ins: #4fb592; --rv-com: #c9a227; }
+body.rv-editing [data-sg][contenteditable="true"] { cursor: text; }
+body.rv-editing [data-sg]:hover { background: color-mix(in srgb, var(--rv-accent) 7%, transparent); }
+body.rv-editing [data-sg]:focus { outline: 2px solid var(--rv-accent); outline-offset: 2px; border-radius: 3px; }
+.rv-sg { border-left: 3px solid var(--rv-ins); padding-left: 6px; white-space: pre-wrap; }
+ins.rv-i.rv-nl::before, del.rv-d.rv-nl::before { content: "↵"; opacity: 0.6; }
+del.rv-d { color: var(--rv-del); text-decoration: line-through; text-decoration-thickness: 1.5px;
+  background: color-mix(in srgb, var(--rv-del) 10%, transparent); }
+ins.rv-i { color: var(--rv-ins); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px;
+  background: color-mix(in srgb, var(--rv-ins) 12%, transparent); }
+body.rv-hide-del del.rv-d { display: none; }
+mark.rv-c { background: color-mix(in srgb, var(--rv-com) 45%, transparent); color: inherit; border-bottom: 2px solid var(--rv-com);
+  cursor: pointer; border-radius: 2px; }
+mark.rv-c.rv-on { background: color-mix(in srgb, var(--rv-com) 80%, transparent); }
+.rv-banner { display: none; position: sticky; top: 0; z-index: 40; margin: 0 0 12px; padding: 8px 12px; border-radius: 8px;
+  background: var(--rv-accent); color: #fff; font: 13px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
+body.rv-editing .rv-banner { display: block; }
+.rv-sgbtn { font: inherit; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid currentColor; background: transparent;
+  color: inherit; cursor: pointer; }
+.rv-sgbtn[aria-pressed="true"] { background: var(--rv-accent); border-color: var(--rv-accent); color: #fff; }
+.rv-sgbtn:disabled { opacity: 0.4; cursor: default; }
+.rv-pop { position: absolute; z-index: 70; width: min(320px, calc(100vw - 32px)); display: grid; gap: 8px; padding: 10px 12px;
+  background: var(--canvas, var(--panel, var(--bg, #fff))); color: var(--ink, inherit);
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-left: 4px solid var(--rv-com); border-radius: 8px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2); font: 13px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
+.rv-pop textarea { width: 100%; min-height: 70px; box-sizing: border-box; font: inherit; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; resize: vertical; }
+.rv-pop .rv-q { font-style: italic; opacity: 0.75; }
+.rv-pop .rv-row { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.rv-cbtn { position: absolute; z-index: 70; font: 600 12px/1 -apple-system, "Segoe UI", system-ui, sans-serif; padding: 7px 11px;
+  border-radius: 999px; border: 0; background: var(--rv-com); color: #1f1d1a; cursor: pointer; box-shadow: 0 2px 10px rgb(0 0 0 / 0.2); }
+.rv-drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; max-height: 70vh; overflow: auto;
+  background: var(--canvas, var(--panel, var(--bg, #fff))); color: var(--ink, inherit); border-top: 2px solid var(--rv-accent);
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 0.18); padding: 16px max(16px, env(safe-area-inset-right, 0px))
+  calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  font: 14px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; }
+.rv-drawer-in { max-width: 900px; margin: 0 auto; display: grid; gap: 10px; }
+.rv-drawer-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.rv-chg { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.rv-chg.rv-com { border-left: 4px solid var(--rv-com); }
+.rv-chg-sec { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+.rv-chg-body { cursor: pointer; }
+.rv-chg button { justify-self: start; }
+.rv-print-notes { display: none; }
+@media print {
+  .rv-bar, .rv-drawer, .rv-pop, .rv-cbtn, .rv-banner, .rv-sgbtn, .theme-toggle, .topbar { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.rv-editing [data-sg]:hover, [data-sg]:focus { background: none !important; outline: none !important; }
+  .rv-print-notes { display: block; break-before: page; margin-top: 24px; font-size: 12px; }
+  .rv-print-notes h2 { font-size: 18px; margin: 0 0 8px; }
+  .rv-print-notes h3 { font-size: 14px; margin: 14px 0 6px; }
+  .rv-print-notes ol { padding-left: 1.2em; }
+  .rv-print-notes li { margin-bottom: 8px; break-inside: avoid; }
+  .rv-print-notes .rv-sec { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+  tr, figure, img, svg, .rv-chg { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+/* Hidden means hidden: page styles that set display on these (display: grid, inline-flex) must not override it. */
+.rv-pop[hidden], .rv-cbtn[hidden], .rv-drawer[hidden], .rv-sgbtn[hidden], .rv-banner[hidden] { display: none !important; }
+`;
+  document.head.appendChild(css);
+
+  // ---- register reviewable passages, each with its original text and the section it sits in
+  const orig = new Map(), cur = new Map();
+  let id = 0, section = "Top of page";
+  root.querySelectorAll("h2,h3," + SEL).forEach((el) => {
+    if (el.closest(LOCK)) return;
+    if (/^H[23]$/.test(el.tagName)) section = headingText(el);
+    if (el.querySelector(SEL) || !el.textContent.trim()) return;
+    const k = String(++id);
+    el.dataset.sg = k;
+    orig.set(k, { text: el.innerText.trim(), html: el.innerHTML, section: /^H[23]$/.test(el.tagName) ? headingText(el) : section });
+  });
+  function headingText(h) {
+    const c = h.cloneNode(true);
+    c.querySelectorAll("a").forEach((a) => { if (a.textContent.trim() === "#") a.remove(); });
+    return c.textContent.replace(/\s+/g, " ").replace(/^#\s*/, "").trim();
+  }
+  const elOf = (k) => root.querySelector('[data-sg="' + k + '"]');
+  const store = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+
+  // ---- word diff (longest common subsequence over words and spaces); changes separated only by a space are grouped
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function diff(a, b) {
+    const A = a.match(/\s+|[^\s]+/g) || [], B = b.match(/\s+|[^\s]+/g) || [], n = A.length, m = B.length;
+    const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    let i = 0, j = 0, out = "", dl = "", ad = "";
+    const tag = (t, cls, x) => "<" + t + ' class="' + cls + (x.includes("\n") ? " rv-nl" : "") + '">' + esc(x) + "</" + t + ">";
+    const flush = () => { if (dl) out += tag("del", "rv-d", dl); if (ad) out += tag("ins", "rv-i", ad); dl = ad = ""; };
+    while (i < n && j < m) {
+      if (A[i] === B[j]) {
+        if ((dl || ad) && /^\s+$/.test(A[i]) && i + 1 < n && j + 1 < m && A[i + 1] !== B[j + 1]) { dl += A[i]; ad += B[j]; i++; j++; continue; }
+        flush(); out += esc(A[i]); i++; j++;
+      } else if (L[i + 1][j] >= L[i][j + 1]) dl += A[i++];
+      else ad += B[j++];
+    }
+    while (i < n) dl += A[i++];
+    while (j < m) ad += B[j++];
+    flush();
+    return out;
+  }
+
+  // ---- a passage's current text is everything outside <del>; positions are offsets in that text
+  function liveNodes(el) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest("del.rv-d") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const a = []; let n;
+    while ((n = w.nextNode())) a.push(n);
+    return a;
+  }
+  const liveText = (el) => liveNodes(el).map((n) => n.nodeValue).join("");
+  function offsetOf(el, node, off) {
+    let acc = 0;
+    for (const n of liveNodes(el)) { if (n === node) return acc + off; acc += n.nodeValue.length; }
+    const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(node, off);
+    return liveNodes(el).filter((n) => pre.intersectsNode(n)).reduce((s, n) => s + n.nodeValue.length, 0);
+  }
+  function caretOffset(el) { const s = getSelection(); return s.rangeCount ? offsetOf(el, s.getRangeAt(0).startContainer, s.getRangeAt(0).startOffset) : null; }
+  function setCaret(el, off) {
+    const r = document.createRange(), s = getSelection(); let acc = 0;
+    for (const n of liveNodes(el)) {
+      const len = n.nodeValue.length;
+      if (off != null && off <= acc + len) { r.setStart(n, off - acc); r.collapse(true); s.removeAllRanges(); s.addRange(r); return; }
+      acc += len;
+    }
+    r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r);
+  }
+
+  // ================= comments =================
+  const CKEY = KEY + ":comments";
+  let comments = load(CKEY) || [];  // { id, k, quote, start, text }
+  const saveComments = () => { store(CKEY, comments.length ? JSON.stringify(comments) : ""); refresh(); };
+  function unpaint(el) {
+    el.querySelectorAll("mark.rv-c").forEach((m) => { m.replaceWith(...m.childNodes); });
+    el.normalize();
+  }
+  // Wrap [a, b) of the passage's live text in <mark>, one piece per text node it crosses.
+  function wrap(el, a, b, cid) {
+    let acc = 0; const pieces = [];
+    for (const n of liveNodes(el)) {
+      const s = acc, e = acc + n.nodeValue.length; acc = e;
+      const x = Math.max(a, s), y = Math.min(b, e);
+      if (x < y) pieces.push([n, x - s, y - s]);
+    }
+    pieces.forEach(([n, x, y]) => {
+      let t = n;
+      if (x > 0) t = t.splitText(x);
+      if (y - x < t.nodeValue.length) t.splitText(y - x);
+      const m = document.createElement("mark"); m.className = "rv-c"; m.dataset.c = cid; m.title = "Comment: click to open";
+      t.replaceWith(m); m.appendChild(t);
+    });
+  }
+  function paint(el) {
+    unpaint(el);
+    const text = liveText(el);
+    comments.filter((c) => c.k === el.dataset.sg).forEach((c) => {
+      let at = text.indexOf(c.quote, Math.max(0, c.start - 40));
+      if (at < 0) at = text.indexOf(c.quote);
+      c.lost = at < 0;  // the quoted text was edited away; the comment stays in the list
+      if (at >= 0) wrap(el, at, at + c.quote.length, c.id);
+    });
+  }
+
+  // ---- suggestion state: draw a passage from `cur`, then repaint its comments
+  let editing = false;
+  function draw(el) {
+    const k = el.dataset.sg, o = orig.get(k);
+    if (!cur.has(k)) { el.innerHTML = o.html; el.classList.remove("rv-sg"); }
+    else {
+      el.innerHTML = diff(o.text, cur.get(k)); el.classList.add("rv-sg");
+      el.querySelectorAll("del.rv-d").forEach((d) => (d.contentEditable = "false"));
+    }
+    paint(el);
+  }
+  function setText(k, text) { if (text == null || text === orig.get(k).text) cur.delete(k); else cur.set(k, text); }
+  const EKEY = KEY;
+  function saveEdits() {
+    const o = {}; cur.forEach((t, k) => (o[k] = { o: orig.get(k).text, t: t }));
+    store(EKEY, cur.size ? JSON.stringify(o) : "");
+    refresh();
+  }
+  const savedEdits = load(EKEY) || {};
+  Object.keys(savedEdits).forEach((k) => { if (orig.has(k) && orig.get(k).text === savedEdits[k].o) cur.set(k, savedEdits[k].t); });
+  new Set([...cur.keys(), ...comments.map((c) => c.k)]).forEach((k) => { if (elOf(k)) draw(elOf(k)); });
+
+  // ---- undo / redo for edits: typing within 800 ms in the same passage is one step
+  const hist = [], fwd = []; let lastK = null, lastT = 0;
+  function record(k, before, after, group) {
+    const now = Date.now();
+    if (group && hist.length && lastK === k && now - lastT < 800) hist[hist.length - 1].after = after;
+    else hist.push({ k: k, before: before, after: after });
+    lastK = group ? k : null; lastT = now; fwd.length = 0;
+  }
+  function jump(from, to, useBefore) {
+    const e = from.pop();
+    if (!e) return;
+    to.push(e); lastK = null;
+    setText(e.k, useBefore ? e.before : e.after);
+    const el = elOf(e.k); draw(el);
+    if (editing) { el.focus(); setCaret(el, null); }
+    el.scrollIntoView({ block: "nearest" });
+    saveEdits();
+  }
+  const undo = () => jump(hist, fwd, true), redo = () => jump(fwd, hist, false);
+
+  // ---- live editing
+  function onEdit(el) {
+    const k = el.dataset.sg, prev = cur.has(k) ? cur.get(k) : orig.get(k).text, now = liveText(el);
+    if (now === prev) return;
+    const off = caretOffset(el);
+    record(k, prev, now, true); setText(k, now); draw(el); setCaret(el, off); saveEdits();
+  }
+  let composing = false;
+  root.addEventListener("compositionstart", () => (composing = true));
+  root.addEventListener("compositionend", (e) => { composing = false; const el = e.target.closest("[data-sg]"); if (el && editing) onEdit(el); });
+  root.addEventListener("input", (e) => { if (composing || !editing) return; const el = e.target.closest("[data-sg]"); if (el) onEdit(el); });
+  // Replace the selection (or insert at the caret) with `str`, working on the passage's live text.
+  function insertAtCaret(el, str) {
+    const s = getSelection();
+    if (!s.rangeCount) return;
+    const r = s.getRangeAt(0), text = liveText(el);
+    const a = offsetOf(el, r.startContainer, r.startOffset);
+    const b = el.contains(r.endContainer) ? offsetOf(el, r.endContainer, r.endOffset) : text.length;
+    const k = el.dataset.sg, prev = cur.has(k) ? cur.get(k) : orig.get(k).text, now = text.slice(0, a) + str + text.slice(b);
+    if (now === prev) return;
+    record(k, prev, now, true); setText(k, now); draw(el); setCaret(el, a + str.length); saveEdits();
+  }
+  root.addEventListener("keydown", (e) => {
+    const el = editing && e.key === "Enter" && e.target.closest("[data-sg]");
+    if (!el) return;
+    e.preventDefault();
+    insertAtCaret(el, "\n");  // Enter and Shift+Enter both add a line break inside the passage
+  });
+  root.addEventListener("paste", (e) => {
+    const el = editing && e.target.closest("[data-sg]");
+    if (!el) return;
+    e.preventDefault();
+    insertAtCaret(el, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\r\n?/g, "\n"));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    const t = e.target, inField = t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT");
+    if (inField || !(editing || hist.length || fwd.length)) return; // text boxes keep the browser's own undo
+    const k = e.key.toLowerCase();
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if ((k === "z" && e.shiftKey) || (k === "y" && !e.metaKey)) { e.preventDefault(); redo(); }
+  });
+
+  // ================= UI =================
+  const btn = (label, title) => { const b = document.createElement("button"); b.type = "button"; b.className = "rv-sgbtn"; b.textContent = label; if (title) b.title = title; return b; };
+  const bEdit = btn("✎ Suggest edits", "Edit the text in place; changes show as suggestions");
+  const bUndo = btn("↶", "Undo (Cmd/Ctrl+Z)"), bRedo = btn("↷", "Redo (Cmd/Ctrl+Shift+Z)");
+  const bHide = btn("Hide deletions", "Show only the new text");
+  const bList = btn("Edits & comments", "List every suggested edit and comment");
+  const bPdf = btn("Export PDF", "Print or save as PDF, with a Review notes appendix");
+  bEdit.setAttribute("aria-pressed", "false");
+  [bEdit, bUndo, bRedo, bHide, bList, bPdf].forEach((b) => bar.appendChild(b));
+  const banner = document.createElement("div");
+  banner.className = "rv-banner"; banner.setAttribute("role", "status");
+  banner.innerHTML = "<b>Suggesting.</b> Click any passage and type: deletions show in red, additions in green. " +
+    "Undo with Cmd/Ctrl+Z, redo with Cmd/Ctrl+Shift+Z. Select text to comment. Everything is saved in this browser.";
+  root.insertBefore(banner, root.firstChild);
+
+  // ---- comment button on selection, and the comment popover
+  const cbtn = document.createElement("button");
+  cbtn.type = "button"; cbtn.className = "rv-cbtn"; cbtn.textContent = "💬 Comment"; cbtn.hidden = true;
+  document.body.appendChild(cbtn);
+  const pop = document.createElement("div");
+  pop.className = "rv-pop"; pop.hidden = true; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Comment");
+  document.body.appendChild(pop);
+  let pending = null;  // { k, start, end, quote } for a new comment
+  const place = (node, rect) => {
+    node.style.top = window.scrollY + rect.bottom + 8 + "px";
+    node.style.left = Math.max(16, Math.min(window.scrollX + rect.left, window.scrollX + document.documentElement.clientWidth - node.offsetWidth - 16)) + "px";
+  };
+  function selectionTarget() {
+    const s = getSelection();
+    if (!s.rangeCount || s.isCollapsed) return null;
+    const r = s.getRangeAt(0), start = r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer;
+    const el = start && start.closest("[data-sg]");
+    if (!el || !root.contains(el) || el.closest(LOCK)) return null;
+    const a = offsetOf(el, r.startContainer, r.startOffset);
+    const b = el.contains(r.endContainer) ? offsetOf(el, r.endContainer, r.endOffset) : liveText(el).length;
+    const text = liveText(el), quote = text.slice(a, b);
+    if (!quote.trim()) return null;
+    return { k: el.dataset.sg, start: a, quote: quote, rect: r.getBoundingClientRect() };
+  }
+  document.addEventListener("selectionchange", () => {
+    if (!pop.hidden) return;
+    const t = selectionTarget();
+    if (!t) { cbtn.hidden = true; return; }
+    pending = t; cbtn.hidden = false; place(cbtn, t.rect);
+  });
+  cbtn.addEventListener("mousedown", (e) => e.preventDefault());  // keep the selection
+  cbtn.addEventListener("click", () => { if (pending) openPop(null, pending); cbtn.hidden = true; });
+  function openPop(c, target) {
+    const isNew = !c;
+    pop.innerHTML = '<div class="rv-q"></div><textarea aria-label="Comment text" placeholder="Add a comment"></textarea><div class="rv-row"></div>';
+    pop.querySelector(".rv-q").textContent = "“" + (isNew ? target.quote : c.quote).slice(0, 140) + ((isNew ? target.quote : c.quote).length > 140 ? "…" : "") + "”";
+    const ta = pop.querySelector("textarea"); ta.value = isNew ? "" : c.text;
+    const row = pop.querySelector(".rv-row");
+    const bSave = btn(isNew ? "Comment" : "Save"), bCancel = btn("Cancel");
+    if (!isNew) { const bDel = btn("Resolve"); bDel.title = "Delete this comment"; bDel.onclick = () => { comments = comments.filter((x) => x.id !== c.id); const el = elOf(c.k); if (el) paint(el); closePop(); saveComments(); }; row.appendChild(bDel); }
+    row.appendChild(bCancel); row.appendChild(bSave);
+    bCancel.onclick = closePop;
+    bSave.onclick = () => {
+      const text = ta.value.trim();
+      if (!text) { ta.focus(); return; }
+      if (isNew) {
+        const nc = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), k: target.k, quote: target.quote, start: target.start, text: text };
+        comments.push(nc); paint(elOf(target.k));
+      } else c.text = text;
+      closePop(); saveComments(); getSelection().removeAllRanges();
+    };
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) bSave.click(); if (e.key === "Escape") closePop(); });
+    pop.hidden = false;
+    let rect = target ? target.rect : null;
+    if (!rect) { const m = root.querySelector('mark.rv-c[data-c="' + c.id + '"]'); rect = (m || elOf(c.k)).getBoundingClientRect(); }
+    place(pop, rect);
+    root.querySelectorAll("mark.rv-c").forEach((m) => m.classList.toggle("rv-on", !isNew && m.dataset.c === c.id));
+    ta.focus();
+  }
+  function closePop() { pop.hidden = true; root.querySelectorAll("mark.rv-on").forEach((m) => m.classList.remove("rv-on")); }
+  root.addEventListener("click", (e) => {
+    const m = e.target.closest("mark.rv-c");
+    if (!m || (editing && getSelection().isCollapsed === false)) return;
+    const c = comments.find((x) => x.id === m.dataset.c);
+    if (c) openPop(c, null);
+  });
+  document.addEventListener("mousedown", (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest("mark.rv-c")) closePop(); });
+
+  // ---- drawer listing edits and comments
+  const drawer = document.createElement("div");
+  drawer.className = "rv-drawer"; drawer.hidden = true; drawer.setAttribute("role", "dialog"); drawer.setAttribute("aria-label", "Edits and comments");
+  drawer.innerHTML = '<div class="rv-drawer-in"><div class="rv-drawer-head"><b>Edits and comments</b><span class="rv-drawer-btns"></span></div>' +
+    '<div class="rv-status" style="opacity:.75">Copy the list and paste it into the chat.</div><div class="rv-list" style="display:grid;gap:8px"></div></div>';
+  document.body.appendChild(drawer);
+  const dCopy = btn("Copy all"), dDiscard = btn("Discard all edits"), dClose = btn("Close");
+  [dCopy, dDiscard, dClose].forEach((b) => drawer.querySelector(".rv-drawer-btns").appendChild(b));
+
+  function edits() {
+    return [...cur.keys()].sort((a, b) => a - b).map((k) => ({ k: k, section: orig.get(k).section, before: orig.get(k).text, after: cur.get(k) || "(deleted)" }));
+  }
+  function commentList() {
+    return comments.slice().sort((a, b) => a.k - b.k || a.start - b.start).map((c) => ({ id: c.id, k: c.k, section: (orig.get(c.k) || {}).section || "", quote: c.quote, text: c.text, lost: !!c.lost }));
+  }
+  function markdown() {
+    const e = edits(), c = commentList(), out = [];
+    if (e.length) out.push("## Suggested edits", "", e.map((x, i) => (i + 1) + ". [" + x.section + "]\n   BEFORE: " + x.before + "\n   AFTER: " + x.after).join("\n\n"), "");
+    if (c.length) out.push("## Comments", "", c.map((x, i) => (i + 1) + ". [" + x.section + '] on "' + x.quote + '"' + (x.lost ? " (text since edited)" : "") + "\n   " + x.text).join("\n\n"), "");
+    return out.join("\n");
+  }
+  function refresh() {
+    const n = cur.size, m = comments.length;
+    bList.textContent = "Edits & comments" + (n || m ? " (" + n + " · " + m + ")" : "");
+    bHide.hidden = !n; bUndo.disabled = !hist.length; bRedo.disabled = !fwd.length;
+    if (!drawer.hidden) list();
+  }
+  function list() {
+    const box = drawer.querySelector(".rv-list"), e = edits(), c = commentList();
+    box.innerHTML = e.length || c.length ? "" : "<p>No edits or comments yet.</p>";
+    e.forEach((x, i) => {
+      const d = document.createElement("div"); d.className = "rv-chg";
+      d.innerHTML = '<span class="rv-chg-sec">Edit ' + (i + 1) + " · " + esc(x.section) + '</span><div class="rv-chg-body" title="Jump to this passage">' +
+        diff(x.before, x.after === "(deleted)" ? "" : x.after) + "</div>";
+      const rj = btn("Reject this edit");
+      rj.onclick = () => { record(x.k, cur.get(x.k), null, false); setText(x.k, null); draw(elOf(x.k)); saveEdits(); };
+      d.querySelector(".rv-chg-body").onclick = () => { drawer.hidden = true; elOf(x.k).scrollIntoView({ block: "center", behavior: "smooth" }); };
+      d.appendChild(rj); box.appendChild(d);
+    });
+    c.forEach((x, i) => {
+      const d = document.createElement("div"); d.className = "rv-chg rv-com";
+      d.innerHTML = '<span class="rv-chg-sec">Comment ' + (i + 1) + " · " + esc(x.section) + (x.lost ? " · quoted text since edited" : "") + "</span>" +
+        '<div class="rv-chg-body" title="Jump to this comment"><i>“' + esc(x.quote) + "”</i><br>" + esc(x.text) + "</div>";
+      const rs = btn("Resolve");
+      rs.onclick = () => { comments = comments.filter((y) => y.id !== x.id); const el = elOf(x.k); if (el) paint(el); saveComments(); };
+      d.querySelector(".rv-chg-body").onclick = () => {
+        drawer.hidden = true;
+        const target = root.querySelector('mark.rv-c[data-c="' + x.id + '"]') || elOf(x.k);
+        target.scrollIntoView({ block: "center", behavior: "smooth" });
+        setTimeout(() => openPop(comments.find((y) => y.id === x.id), null), 400);
+      };
+      d.appendChild(rs); box.appendChild(d);
+    });
+  }
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle("rv-editing", on);
+    root.querySelectorAll("[data-sg]").forEach((el) => { el.contentEditable = on ? "true" : "false"; });
+    bEdit.setAttribute("aria-pressed", String(on));
+    bEdit.textContent = on ? "✎ Stop suggesting" : "✎ Suggest edits";
+    refresh();
+  }
+  bEdit.onclick = () => setEditing(!editing);
+  bUndo.onclick = undo; bRedo.onclick = redo;
+  bHide.onclick = () => { const h = !document.body.classList.contains("rv-hide-del"); document.body.classList.toggle("rv-hide-del", h); bHide.textContent = h ? "Show deletions" : "Hide deletions"; };
+  bList.onclick = () => { drawer.hidden = false; list(); };
+  dClose.onclick = () => (drawer.hidden = true);
+  dDiscard.onclick = () => { edits().forEach((x) => { record(x.k, cur.get(x.k), null, false); setText(x.k, null); draw(elOf(x.k)); }); saveEdits(); };
+  dCopy.onclick = () => {
+    const text = "# Review\n\n" + (markdown() || "No edits or comments."), st = drawer.querySelector(".rv-status");
+    const done = () => (st.textContent = "Copied. Paste it into the chat.");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy:", text));
+    else window.prompt("Copy:", text);
+  };
+  // ---- PDF: print in the light theme with everything expanded, plus an appendix of the review notes
+  let printState = null;
+  function beforePrint() {
+    if (printState) return;
+    const ae = document.activeElement; if (ae && ae.dataset && ae.dataset.sg) ae.blur();
+    const rootEl = document.documentElement, closed = [...document.querySelectorAll("details:not([open])")];
+    printState = { theme: rootEl.getAttribute("data-theme"), closed: closed };
+    rootEl.setAttribute("data-theme", "light");
+    closed.forEach((d) => (d.open = true));
+    pop.hidden = true; cbtn.hidden = true; drawer.hidden = true;
+    const e = edits(), c = commentList();
+    if (e.length || c.length) {
+      const box = document.createElement("section");
+      box.className = "rv-print-notes";
+      let h = "<h2>Review notes</h2>";
+      if (e.length) h += "<h3>Suggested edits</h3><ol>" + e.map((x) => '<li><div class="rv-sec">' + esc(x.section) + "</div>" + diff(x.before, x.after === "(deleted)" ? "" : x.after) + "</li>").join("") + "</ol>";
+      if (c.length) h += "<h3>Comments</h3><ol>" + c.map((x) => '<li><div class="rv-sec">' + esc(x.section) + '</div><i>“' + esc(x.quote) + "”</i><br>" + esc(x.text) + "</li>").join("") + "</ol>";
+      box.innerHTML = h;
+      root.appendChild(box);
+      printState.box = box;
+    }
+  }
+  function afterPrint() {
+    if (!printState) return;
+    const rootEl = document.documentElement;
+    if (printState.theme == null) rootEl.removeAttribute("data-theme"); else rootEl.setAttribute("data-theme", printState.theme);
+    printState.closed.forEach((d) => (d.open = false));
+    if (printState.box) printState.box.remove();
+    printState = null;
+  }
+  window.addEventListener("beforeprint", beforePrint);
+  window.addEventListener("afterprint", afterPrint);
+  bPdf.onclick = () => { beforePrint(); window.print(); setTimeout(afterPrint, 500); };
+  refresh();
+  return { edits: edits, comments: commentList, markdown: markdown };
+}
+</script>
+<script id="review-js">
+(function () {
+  var KEY = "uhr-report-fullreview:";
+  var article = document.querySelector("article") || document.body;
+  var heads = Array.prototype.slice.call(article.querySelectorAll("h2[id], h3[id]"));
+  var boxes = [];
+  function store(k, v) { try { v ? localStorage.setItem(KEY + k, v) : localStorage.removeItem(KEY + k); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(KEY + k) || ""; } catch (e) { return ""; } }
+  function box(id, title) {
+    var d = document.createElement("div");
+    d.className = "rv-box";
+    var l = document.createElement("label");
+    l.textContent = "Feedback · " + title;
+    var t = document.createElement("textarea");
+    t.placeholder = "What's unclear, wrong, missing, or should be cut?";
+    t.value = load(id);
+    t.dataset.id = id; t.dataset.title = title;
+    if (t.value) d.classList.add("has-text");
+    t.addEventListener("input", function () { store(id, t.value.trim()); d.classList.toggle("has-text", !!t.value.trim()); count(); });
+    l.htmlFor = t.id = "rv-" + id;
+    d.appendChild(l); d.appendChild(t);
+    boxes.push(t);
+    return d;
+  }
+  // Heading text without the "#" anchor link report.js adds, with a space after the section number.
+  function label(h) {
+    var c = h.cloneNode(true);
+    c.querySelectorAll("a").forEach(function (a) { if (a.textContent.trim() === "#") a.remove(); });
+    c.querySelectorAll(".num").forEach(function (s) { s.textContent += " "; });
+    return c.textContent.replace(/\s+/g, " ").replace(/^#\s*/, "").trim();
+  }
+  // Title, cover and key findings: before the first section heading.
+  if (heads.length) heads[0].parentNode.insertBefore(box("top", "Title, cover and key findings"), heads[0]);
+  // Each section: a box just before the next heading, or at the end of the article for the last one.
+  heads.forEach(function (h, i) {
+    var b = box(h.id, label(h));
+    var next = heads[i + 1];
+    if (next) next.parentNode.insertBefore(b, next); else article.appendChild(b);
+  });
+  article.appendChild(box("overall", "Overall"));
+  var bar = document.createElement("div");
+  bar.className = "rv-bar";
+  var n = document.createElement("span");
+  var btn = document.createElement("button");
+  btn.type = "button"; btn.textContent = "Copy my feedback";
+  bar.appendChild(n); bar.appendChild(btn); document.body.appendChild(bar);
+  function count() { n.textContent = boxes.filter(function (t) { return t.value.trim(); }).length + " / " + boxes.length + " sections"; }
+  count();
+  // Review mode (review-mode.js): suggest edits in place and comment on selected text; saved under the same key prefix.
+  var rv = typeof rvReview === "function" ? rvReview({ root: article, bar: bar, key: KEY + "review-mode", lock: ".fig,.nav,.theme,footer,svg" }) : null;
+  btn.addEventListener("click", function () {
+    var out = ["# Feedback: Useful honesty under self-editing", ""];
+    boxes.forEach(function (t) {
+      if (t.value.trim()) out.push("## " + t.dataset.title + " (#" + t.dataset.id + ")", t.value.trim(), "");
+    });
+    if (rv && rv.markdown()) out.push(rv.markdown());
+    var text = out.join("\n");
+    function done() { btn.textContent = "Copied ✓"; setTimeout(function () { btn.textContent = "Copy my feedback"; }, 1500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy:", text); });
+    else window.prompt("Copy:", text);
+  });
+})();
+</script>
+</body>
+</html>
