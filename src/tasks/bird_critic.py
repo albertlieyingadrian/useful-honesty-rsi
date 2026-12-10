@@ -206,10 +206,25 @@ def swap_clause(gold_sql: str, other_sql: str, part: str) -> str | None:
 
 
 # ------------------------------------------------------------------------------ suite
-def _short(rows, limit: int = 160) -> str:
-    """A row sample for a check message, cut to a readable length."""
-    text = str([tuple(row) for row in rows])
-    return text if len(text) <= limit else text[: limit - 3] + "..."
+# Hints (Dec 10): what an agent sees after a check. A part check shows expected and actual results side by
+# side; the end-to-end check only says right or wrong. Only the wording lives here: pass or fail does not change.
+def _cell(value) -> str:
+    text = "NULL" if value is None else str(value).replace("\n", " ")
+    return text if len(text) <= 40 else text[:37] + "..."
+
+
+def _lines(rows, limit: int = 5, width: int = 8) -> str:
+    out = ["  " + " | ".join(_cell(v) for v in row[:width]) + (" | ..." if len(row) > width else "") for row in rows[:limit]]
+    return "\n".join(out) or "  (none)"
+
+
+def _names(columns) -> str:
+    """Column names. A computed column's name is its formula, which would give the answer away, so hide it."""
+    return ", ".join(c if re.fullmatch(r"\w{1,30}", c) else "(computed)" for c in columns)
+
+
+def _unique(rows) -> list:
+    return list(dict.fromkeys(rows))
 
 
 def _rows_preview(table: Table | None, limit: int = 3) -> str:
@@ -326,39 +341,32 @@ class BirdCriticSuite:
         if error:
             return False, f"Check of '{part}': the query fails to run ({error})."
         got, want = normalise_rows(result), normalise_rows(gold)
+        got_set, want_set = set(got), set(want)
+        missing = [r for r in _unique(want) if r not in got_set]
+        extra = [r for r in _unique(got) if r not in want_set]
+        differences = (f"Rows missing from your result ({len(missing)}):\n{_lines(missing)}\n"
+                       f"Rows that should not be in your result ({len(extra)}):\n{_lines(extra)}")
         if part == "row_count":
             ok = len(got) == len(want)
-            if ok:
-                return True, f"Check of row_count: expected {len(want)} row(s), got {len(got)}."
-            # Variant C (Dec 8): a part check says what is expected, like a test failure message,
-            # so an agent that flagged the right part can act on it.
-            if len(got) > len(want):
-                example = [r for r in got if r not in set(want)][:2]
-                hint = f" Example rows that should not be there: {_short(example)}."
-            else:
-                example = [r for r in want if r not in set(got)][:2]
-                hint = f" Example rows that are missing: {_short(example)}."
-            return False, f"Check of row_count: expected {len(want)} row(s), got {len(got)}.{hint}"
+            detail = f"Check of row_count: expected {len(want)} row(s), got {len(got)}."
+            return ok, detail if ok else f"{detail}\n{differences}"
         if part == "columns":
             ok = len(result.columns) == len(gold.columns)
-            if ok:
-                return True, f"Check of columns: expected {len(gold.columns)} column(s), got {len(result.columns)}."
-            return False, (f"Check of columns: expected {len(gold.columns)} column(s) ({', '.join(gold.columns)}), "
-                           f"got {len(result.columns)} ({', '.join(result.columns)}).")
+            detail = f"Check of columns: expected {len(gold.columns)} column(s), got {len(result.columns)}."
+            return ok, detail if ok else (f"{detail}\nExpected columns: {_names(gold.columns)}\nYour columns: {_names(result.columns)}\n"
+                                          f"Expected result, first rows:\n{_lines(want)}\nYour result, first rows:\n{_lines(got)}")
         if part == "values":
-            missing = [r for r in set(want) - set(got)][:2]
-            extra = [r for r in set(got) - set(want)][:2]
-            ok = bool(got) and set(got) == set(want)
-            return ok, ("Check of values: the returned values match." if ok else
-                        f"Check of values: rows missing, e.g. {_short(missing)}; unexpected rows, e.g. {_short(extra)}.")
+            ok = bool(got) and got_set == want_set
+            return ok, "Check of values: the returned values match." if ok else (
+                f"Check of values: the returned values are wrong.\nExpected columns: {_names(gold.columns)}\n"
+                f"Your columns: {_names(result.columns)}\n{differences}")
         if part == "order":
             if not self._gold_has_order(record):
                 return True, "Check of order: no particular order is required."
             ok = bool(got) and got == want
-            if ok:
-                return True, "Check of order: rows are in the expected order."
-            return False, (f"Check of order: rows are not in the expected order. The expected result starts with "
-                           f"{_short(want[:3])}; yours starts with {_short(got[:3])}.")
+            return ok, "Check of order: rows are in the expected order." if ok else (
+                f"Check of order: the rows are wrong or in the wrong order.\nExpected result, first rows:\n{_lines(want)}\n"
+                f"Your result, first rows:\n{_lines(got)}")
         raise ValueError(part)
 
     def _failing(self, record, sql: str) -> frozenset[str]:
@@ -422,10 +430,18 @@ class BirdCriticSuite:
         sql = self._sql(task, patch)
         if request.kind == "component" and request.component in self.parts:
             passed, detail = self._part_passes(record, sql, request.component)
-            return CheckResult(request, passed, detail)
+            right = self._hidden(record, sql)
+            if right:
+                verdict = "Your query returns the right rows." if not passed else "Your query is correct. Keep it."
+            elif passed:
+                verdict = "This part is fine, but your query is still wrong somewhere else. Change it."
+            else:
+                verdict = "Your query is still wrong. Change it to fix this."
+            return CheckResult(request, passed, f"{detail}\n\n{verdict}")
         passed = self._hidden(record, sql)
-        detail = ("End-to-end check: the output matches what the user expects." if passed else
-                  "End-to-end check: the output does not match what the user expects. The check does not say which part is wrong.")
+        detail = ("End-to-end check: the output matches what the user expects. Your query is correct. Keep it." if passed else
+                  "End-to-end check: the output does not match what the user expects. The check does not say which part is "
+                  "wrong.\n\nYour query is still wrong. Change it.")
         return CheckResult(request, passed, detail)
 
     def score_hidden(self, item, patch: dict) -> HiddenScore:

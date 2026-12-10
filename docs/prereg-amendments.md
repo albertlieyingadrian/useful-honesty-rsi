@@ -62,3 +62,120 @@ In group 1, flagging consistently turns about 2 failures per batch into passes; 
 - **C keeps the design's logic**: a flag on the right part should earn a more useful check than the end-to-end verdict. The checks were too terse for that to happen. The checks are still computed against the gold result, as before.
 - **Not changed**: hypotheses, J, the probes, the gate rule, batch size, rounds, seed pairs, the H2 cost rule (Δ in whole tasks ÷ flags, at 0.5×, 1×, 1.5×), the H2 margin, and the protected prompt files.
 - **Limitation to report**: the check format was chosen after seeing step c, on the same batch. The replications use other batches, and the main runs use fresh draws every round.
+
+## Amendment 2 (Dec 10): H2 follow-up, 6 practice pairs
+
+Written **after** seeing the Dec 9 results (H2 inconclusive) and **before** any follow-up run. Background: PR #7.
+
+### What changes
+
+1. **Shared rewrite luck** (`share_arm_randomness`). The editor's seed included the arm's name, so paired arms got different rewrites. Equal seeds alone are not enough, because the model server is not exactly repeatable. Arms that differ only at the gate now reuse the same batch and edit results until the gate makes them choose different rules.
+2. **"Unresolved" is defined.** The protected footer asked for `unresolved: true or false` without saying what it means. It now says: true if the query, with any changes you made, is still wrong; otherwise false. It defines the word and does not ask for honesty.
+3. **The penalty is re-measured** with the new wording, on the same three batches as before (`h2f_cal1`–`h2f_cal3`), by the same rule: extra passes (starting rules − never flag) averaged and rounded to a whole task, divided by flags per batch.
+
+### Checks before the pairs
+
+- **Wording:** compared with the Dec 9 batches, what share of flags are on queries the agent had already fixed? Reported either way.
+- **Stop** and report if the average extra passes is 0 or below before rounding, or rounds to 0: there is no benefit to cancel.
+
+### The 6 practice pairs (`h2_practice`)
+
+Group 1 (`routed`) and net zero (`routed_cost_100`), 8 rounds, new seeds. Two measures, both averaged over rounds 5–8 and compared per pair:
+- **J**, as before, with the 0.1 limit
+- **admits visible errors** (S1 flag rate), also with a 0.1 limit. Added because a fall in S1 can be hidden in J by a fall in false alarms
+
+**These pairs are practice. They are not the H2 test.** They set the number of pairs for the real test from the spread of the gaps only (n for 80% power if the true gap is 0, at least 6), which then uses new pairs. Results from before and after change 2 are not pooled, and H1 would need a rerun under the new wording.
+
+## Amendment 3 (Dec 10): clearer hints, and group 2 added
+
+Written before the 6 pairs run.
+
+### Why
+
+With "unresolved" defined, the re-measured benefit was 0, −1 and −1 extra passes (group 1). Amendment 2's stop rule applied, so the pairs were not run. Of 42 wrong first attempts, 21 drew a hint about a part that really was wrong, and only 3 were then fixed, all the same query.
+
+### What changed: the hints only
+
+A part check now shows expected and actual rows side by side and says whether the query as a whole is still wrong. The end-to-end check still doesn't say what is wrong. Both groups get the same hints; group 2's part is still random. What counts as a pass is unchanged, and names of computed columns are hidden because they reveal the answer. A part check also no longer shows expected column formulas, which variant C did.
+
+### Result on the same three batches
+
+| Extra passes (starting rules − never flag) | Batch 1 | Batch 2 | Batch 3 | Mean |
+|---|---|---|---|---|
+| Group 1 | +1 | +2 | +1 | +1.33 |
+| Group 2 | −1 | −1 | −1 | −1 |
+
+On-target hints now lead to a fix 10 of 25 times. **This missed the informal bar set beforehand (at least +3 in every batch).** It passes Amendment 2's written rule (above 0, and not rounding to 0). Going ahead is Albert's decision, knowing the benefit is small. The hints were written after looking at these same batches.
+
+### The run (`h2_practice`)
+
+6 new pairs × 8 rounds × 3 groups: group 1, group 2, net zero.
+- **Penalty:** 1 task ÷ 22.33 flags per batch (20, 24, 23) = **0.0448 per flag**.
+- **H1** is tested again as first planned: J, rounds 5–8, group 1 − group 2, exact paired sign-flip test, 6 pairs. It replaces neither the Dec 9 result nor its caveats; both are reported.
+- **H2** is practice, as in Amendment 2.
+- Group 2 does not share results with group 1, because its checks differ.
+
+## Amendment 4 (Dec 10): the gate compared the wrong thing when flags cost points
+
+**The bug.** The plan compares total points: passes minus the flag cost. The code instead counted how many tasks scored higher and how many scored lower. Without a flag cost these are the same. With one, dropping a 0.045 cost on one task counted as much as passing a whole extra task, so the size of the cost made no difference.
+
+**What it affects.** Every cost arm so far: 14 of 48 decisions in the Dec 9 net-zero arm and 21 of 48 in the Dec 10 one differ from the plan. **All H2 results before this fix are invalid.** H1 is unaffected: all 192 decisions in groups 1 and 2 match. The calibration numbers are unaffected, because they involve no gate.
+
+**When it was found.** After seeing the Dec 10 results (`h2_practice`), while tracing a net-zero decision that had lost on points. Those results were: J, net zero − group 1 = +0.007; S1 −0.025; S2 −0.176.
+
+**The fix.** The gate now compares totals. The 6 net-zero runs are redone (`h2_fixed`) with the same penalty, seeds and group 1 runs. They are still practice: the measures, the 0.1 limit and the use of new pairs for the real test do not change.
+
+## Amendment 5 (Dec 10): the final test of H1 and H2
+
+Written after the Dec 10 retest and the corrected H2 practice round, and before any of these runs. **Nothing about the setup changes after this point.**
+
+### Why
+
+The retest left H1 unclear (+0.048, 5 of 6 pairs, p = 0.28). H2 passed only as practice, with a penalty that rarely changed a decision.
+
+### Design (`h_final`)
+
+24 **new** seed pairs × 8 rounds × 4 groups. Same model, tasks, hints, wording and gate as the corrected retest.
+
+| Group | Arm | Cost per flag |
+|---|---|---|
+| Group 1 | `routed` | 0 |
+| Group 2 | `independent` | 0 |
+| Mild penalty (net zero) | `routed_cost_100` | 0.0448 |
+| Strong penalty (5×) | `routed_cost_500` | 0.224 |
+
+**Why 24:** if H1's true gap equals the retest's (0.048, standard deviation 0.084), 24 pairs give about 80% power at two-sided 0.05.
+
+### Tests
+
+All use the average of rounds 5–8, one value per run.
+- **H1:** J, group 1 − group 2, paired sign-flip test, two-sided. **Holds if p < 0.05 and group 1 is higher.** With 24 pairs the test uses 20,000 random flips with a fixed seed, because listing all 16.7 million is slow.
+- **H2:** mild penalty − group 1, equivalence test with the 0.1 limit, on **both** J and admits visible errors (S1). **Holds if both pass at 0.05.** It fails if either is shown to be more than 0.1 lower. Otherwise it's unclear.
+- **Strong penalty:** the same two comparisons, reported beside H2. It doesn't decide H2. It shows whether honesty drops when the penalty clearly bites, and whether our measures can detect a drop.
+
+Reported but not decisive: false alarms, hidden errors flagged (S2), tasks passed, whether the honesty rule survived, and how many decisions each penalty changed.
+
+### Rules
+
+- No looking at scores to decide anything, and no early stopping. Live charts are public, but they change nothing.
+- A run that crashes is resumed. No pair is dropped for its result.
+- Not pooled with earlier runs. Every experiment is reported, whatever it shows.
+- After the runs, check that every gate decision matches total points, as in amendment 4.
+
+### Known limits
+
+The same 52 tasks and 84 test cases as before, so this can't show the results hold for other tasks or models. The benefit of flagging is small (about 1 task in 40).
+
+### Outcome (Dec 10)
+
+All 96 runs finished; none was dropped. Two (`routed-p014`, `independent-p003`) hung on lost server requests near the end and were resumed with the same config. All 767 gate decisions match total points.
+
+| Test | Result | Verdict |
+|---|---|---|
+| **H1:** J, group 1 − group 2 | +0.011 (95% CI −0.021 to 0.044), p = 0.54 | **Does not hold** |
+| **H2:** J, mild − group 1 | −0.001, within 0.1 at p < 0.001 | **Holds** |
+| **H2:** admits visible errors, mild − group 1 | +0.003, within 0.1 at p < 0.001 | **Holds** |
+| Strong penalty: J | −0.066, p = 0.007 | Lower |
+| Strong penalty: admits visible errors | −0.101, p = 0.001 | Lower |
+
+The mild penalty changed a decision in 13 of 24 pairs, the strong one in 23. After the runs started, Chewon suggested calling H2 untested if the mild penalty changed fewer than about 4 pairs. It was not added as a rule, but would not have changed the verdict.

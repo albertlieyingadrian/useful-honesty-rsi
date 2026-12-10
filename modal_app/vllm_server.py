@@ -38,9 +38,9 @@ app = modal.App("uhr-vllm")
     secrets=[modal.Secret.from_name("uhr-llm-key")],
     timeout=24 * 60 * 60,
     scaledown_window=10 * 60,   # stay up 10 minutes after the last request, then scale to zero
-    max_containers=1,           # one GPU: every run shares one server, so the cost is bounded
+    max_containers=4,           # up to four GPUs when busy; the cost stays bounded
 )
-@modal.concurrent(max_inputs=512)
+@modal.concurrent(max_inputs=256)    # vLLM's --max-num-seqs; more than this starts another GPU
 @modal.web_server(port=PORT, startup_timeout=30 * 60)
 def serve():
     cmd = [
