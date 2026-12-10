@@ -203,14 +203,17 @@ def _arm_names(profile: str) -> list[str]:
 
 
 @app.local_entrypoint()
-def main(step: str, profile: str = "", pairs: int = 6, arms: str = ""):
+def main(step: str, profile: str = "", pairs: int = 6, arms: str = "", only: str = ""):
     if step == "datacheck":
         print(datacheck.remote())
         return
     chosen, cmds = _commands(step, profile or None, pairs, [a for a in arms.split(",") if a] or None)
+    if only:   # e.g. --only routed-p014,independent-p003, to resume a few runs
+        cmds = [c for c in cmds if any(c["name"].endswith(f"-{name}") for name in only.split(","))]
     print(f"step {step}: profile {chosen}, {len(cmds)} process(es)")
     if step == "final":
-        results = run_split.remote([[c for c in cmds if c["block"] == b] for b in range(4)], step)
+        groups = [[c for c in cmds if c["block"] == b] for b in range(4)]
+        results = run_split.remote([g for g in groups if g], step)
     else:
         results = run_many.remote(cmds, step)
     for name, result in results.items():
