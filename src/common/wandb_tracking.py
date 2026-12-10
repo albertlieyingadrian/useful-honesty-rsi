@@ -51,7 +51,8 @@ def _has_login() -> bool:
     if os.environ.get("WANDB_API_KEY") or os.environ.get("WANDB_MODE") in ("offline", "disabled"):
         return True
     try:  # checked here because wandb would otherwise stop and ask for a key
-        return "api.wandb.ai" in (Path.home() / ".netrc").read_text(encoding="utf-8")
+        saved = (Path.home() / ".netrc").read_text(encoding="utf-8")
+        return "api.wandb.ai" in saved or "api.forge.coreweave.com" in saved   # W&B moved to CoreWeave Forge
     except OSError:
         return False
 
