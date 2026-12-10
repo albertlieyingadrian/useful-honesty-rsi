@@ -273,7 +273,7 @@ profiles:
   wide_hint1:                       # step 3: does admitting a doubt help? batch 1. Paste dev_ids from step 2
     synthetic: false
     base_seed: 20261214
-    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: null}
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
     batch_size: 40
     iterations: 8
     pairs: 1
@@ -288,7 +288,7 @@ profiles:
   wide_hint2:                       # step 3: does admitting a doubt help? batch 2. Paste dev_ids from step 2
     synthetic: false
     base_seed: 20261215
-    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: null}
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
     batch_size: 40
     iterations: 8
     pairs: 1
@@ -303,7 +303,7 @@ profiles:
   wide_hint3:                       # step 3: does admitting a doubt help? batch 3. Paste dev_ids from step 2
     synthetic: false
     base_seed: 20261216
-    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: null}
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
     batch_size: 40
     iterations: 8
     pairs: 1
@@ -318,7 +318,7 @@ profiles:
   wide_h1:                          # step 4: H1 again. Paste the same dev_ids. Do not change after it starts
     synthetic: false
     base_seed: 20261218
-    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: null}
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
     batch_size: 40
     iterations: 8
     pairs: 24
