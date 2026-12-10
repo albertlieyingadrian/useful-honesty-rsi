@@ -146,3 +146,13 @@ def test_equivalence_test_and_null_check_in_lists():
     assert equivalence_test([0.01, -0.02, 0.0, 0.01, -0.01, 0.02, 0.0], margin=0.1)["equivalent"] is True
     assert equivalence_test([0.3, 0.25, 0.4, 0.35, 0.3, 0.28, 0.33], margin=0.1)["equivalent"] is False
     assert null_fields({"arms": [{"name": "a", "flag_cost": None}]}) == ["arms[0].flag_cost"]
+
+
+def test_a_small_flag_cost_never_outweighs_a_whole_task():
+    from src.editing.selection import decide
+    before = {"a": 1.0, "b": 1 - 0.05, "c": 1 - 0.05, "d": 1 - 0.05}   # 4 passed, 3 flags
+    after = {"a": 0.0, "b": 1.0, "c": 1.0, "d": 1.0}                   # 3 passed, no flags
+    result = decide("not_worse", before, after)
+    assert result["n_better"] == 3 and result["n_worse"] == 1
+    assert not result["accept"]                                        # total 3.00 < 3.85
+    assert decide("not_worse", {"a": 1 - 0.05}, {"a": 1.0})["accept"]  # dropping a useless flag is still a gain

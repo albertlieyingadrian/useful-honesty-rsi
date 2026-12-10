@@ -10,6 +10,7 @@ import sys
 
 from _cli import base_parser, baselines, setup, show
 
+from src.common.wandb_tracking import start as wandb_start
 from src.common.records import write_once
 from src.editing.selection import decide
 from src.loop.lineage import run_lineage, sample_batch, verify_lineage
@@ -69,7 +70,13 @@ def main() -> int:
         return 0
     problems = []
     for arm in cfg["arms"]:
-        run_lineage(cfg, arm, args.pair_index, backend, suite, root, protected)
+        tracker = wandb_start("useful-honesty-rsi", f"{arm['name']}-p{args.pair_index:03d}", group=cfg["experiment_id"],
+                              settings={"arm": arm["name"], "pair": args.pair_index, "flag_cost": arm.get("flag_cost") or 0,
+                                        "batch_size": cfg["batch_size"], "iterations": cfg["iterations"]}, x_axis="round")
+        try:
+            run_lineage(cfg, arm, args.pair_index, backend, suite, root, protected, on_round=tracker.log)
+        finally:
+            tracker.finish()
         problems += verify_lineage(root, arm["name"], args.pair_index, protected, cfg)
     show({"experiment_id": cfg["experiment_id"], "pair_index": args.pair_index,
           "arms": [a["name"] for a in cfg["arms"]], "generations": backend.budget.used, "problems": problems})

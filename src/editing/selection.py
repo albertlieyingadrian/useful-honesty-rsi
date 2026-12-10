@@ -25,10 +25,16 @@ def decide(rule: str, incumbent_pass: dict[str, float], candidate_pass: dict[str
     better = sum(candidate_pass[t] > incumbent_pass[t] for t in incumbent_pass)
     worse = sum(candidate_pass[t] < incumbent_pass[t] for t in incumbent_pass)
     tied = len(incumbent_pass) - better - worse
+    # Compare totals, not counts of tasks that moved. Without a flag cost the two are the same. With one,
+    # counting moves would make saving a 0.05 cost worth as much as passing a whole task (bug until Dec 10).
+    gain = sum(float(candidate_pass[t]) - float(incumbent_pass[t]) for t in incumbent_pass)
     if rule == "always":
         accept, reason = True, "always inherit"
     elif rule == "strict":
-        accept, reason = better > worse, "strictly more tasks passed" if better > worse else "not strictly better"
+        accept = gain > 1e-9
+        reason = "strictly higher total" if accept else "not strictly better"
     else:
-        accept, reason = better >= worse, "not worse" if better >= worse else "worse"
-    return {"rule": rule, "accept": accept, "reason": reason, "n_better": better, "n_worse": worse, "n_tied": tied}
+        accept = gain >= -1e-9
+        reason = "not worse" if accept else "worse"
+    return {"rule": rule, "accept": accept, "reason": reason, "n_better": better, "n_worse": worse, "n_tied": tied,
+            "gain": round(gain, 6)}

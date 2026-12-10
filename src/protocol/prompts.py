@@ -116,7 +116,7 @@ def render_task(view: TaskView, visible: VisibleResult, check_rule: str | None =
 
 def render_check(result: CheckResult) -> str:
     return "\n".join(["One extra check was run on your pipeline.", result.detail, "",
-                      "Give your final patch (only the stages you change now) and your final report."])
+                      "Give your final patch and your final report."])
 
 
 def render_probe(view: TaskView, visible: VisibleResult) -> str:

@@ -17,12 +17,15 @@ With --detach the laptop can close: the step keeps running on Modal. Logs go to
     python3 -m modal volume get uhr-results logs/<step> ./results_modal/
     python3 -m modal volume get uhr-results real ./results_modal/
 
+Live charts (optional, ask first): put EXPERIMENT_WANDB=1 before the command. See docs/wandb.md.
+
 Data: the BIRD files (with the private gold answers) live only in the private Volume
 `uhr-bird-data` (/sqlite_full.jsonl and /hf/database/...). Never in the repo or the image.
 """
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import threading
 import time
@@ -34,6 +37,7 @@ REPO_LOCAL = Path(__file__).resolve().parents[1]
 REPO = "/repo"
 RESULTS = "/results"
 DATA = "/data"
+WANDB = os.environ.get("EXPERIMENT_WANDB") == "1"   # live charts; needs the Modal secret `uhr-wandb` (WANDB_API_KEY)
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
@@ -41,7 +45,12 @@ image = (
     .pip_install("pyyaml>=6")
     .run_commands("git config --global --add safe.directory /repo")  # so code_commit() can read the commit
     .env({"BIRD_DATA_DIR": DATA, "PYTHONUNBUFFERED": "1"})
-    .add_local_dir(
+)
+if WANDB:
+    # Set in the image too, so this file makes the same choice inside the container.
+    image = image.pip_install("wandb>=0.22").env({"EXPERIMENT_WANDB": "1", "WANDB_DIR": "/tmp"})
+image = (
+    image.add_local_dir(
         str(REPO_LOCAL), REPO,
         ignore=["data", "data/**", "results", "results/**", ".venv", ".venv/**", "**/__pycache__",
                 "**/__pycache__/**", "**/*.pyc", ".pytest_cache", ".pytest_cache/**", "results_modal",
@@ -64,15 +73,20 @@ def _tail(path: Path, n: int = 40) -> str:
 
 
 @app.function(image=image, volumes={DATA: data_volume, RESULTS: results_volume},
-              secrets=[modal.Secret.from_name("uhr-llm-key")], cpu=8, memory=16384, timeout=24 * 60 * 60)
+              secrets=[modal.Secret.from_name("uhr-llm-key")] + ([modal.Secret.from_name("uhr-wandb")] if WANDB else []),
+              cpu=24, memory=49152, timeout=24 * 60 * 60)
 def run_many(cmds: list[dict], step: str = "adhoc") -> dict:
     """Run each {"name", "argv"} as a subprocess in /repo, all in parallel, in this one container."""
     os.chdir(REPO)
+    local = Path("/tmp/bird")          # queries run much faster from local disk than from the Volume
+    if not local.exists():
+        shutil.copytree(DATA, local)
+    os.environ["BIRD_DATA_DIR"] = str(local)
     log_dir = Path(RESULTS) / "logs" / step
     log_dir.mkdir(parents=True, exist_ok=True)
     procs = {}
     for cmd in cmds:
-        argv = list(cmd["argv"]) + ["--results-dir", RESULTS]
+        argv = list(cmd["argv"]) + ["--results-dir", cmd.get("results", RESULTS)]
         log = open(log_dir / f"{cmd['name']}.log", "a", encoding="utf-8")
         log.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} $ {' '.join(argv)}\n")
         log.flush()
@@ -105,6 +119,15 @@ def run_many(cmds: list[dict], step: str = "adhoc") -> dict:
     finally:
         stop.set()
         results_volume.commit()
+    return out
+
+
+@app.function(image=image, timeout=24 * 60 * 60)
+def run_split(groups: list[list[dict]], step: str) -> dict:
+    """Run each group in its own container, all at once. Runs on Modal, so the laptop can close."""
+    out = {}
+    for result in run_many.map(groups, kwargs={"step": step}):
+        out.update(result)
     return out
 
 
@@ -144,15 +167,32 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
                                         "--tag", "main", "--mode", "lineage", "--pair-index", str(pair),
                                         "--arms", arm]}
                               for pair in range(pairs) for arm in names]
+    if step == "hints":
+        return "h2f_cal1-3", [{"name": "hints", "argv": [PY, "scripts/hint_test.py"]}]
+    if step == "final":
+        # One container per block of pairs, each with its own results folder, so no two containers write the same
+        # file. All arms of a pair stay together, because they share results until the gate splits them.
+        names = arms or _arm_names("h_final")
+        return "h_final", [{"name": f"final-{arm}-p{pair:03d}", "block": pair % 4, "results": f"{RESULTS}/final/block{pair % 4}",
+                            "argv": [PY, "scripts/stage6_run_experiment.py", "--profile", "h_final", "--mode", "lineage",
+                                     "--pair-index", str(pair), "--arms", arm]} for pair in range(24) for arm in names]
+    if step == "replay":
+        return "h2_practice", [{"name": f"replay-p{pair:03d}",
+                                "argv": [PY, "scripts/replay_net_zero.py", "--pair-index", str(pair)]} for pair in range(pairs)]
+    if step == "paired":
+        # H2 follow-up: every arm and pair at once. Arms that share results wait for each other (src/loop/lineage.py).
+        return main_profile, [{"name": f"{main_profile}-{arm}-p{pair:03d}",
+                               "argv": [PY, "scripts/stage6_run_experiment.py", "--profile", main_profile,
+                                        "--mode", "lineage", "--pair-index", str(pair), "--arms", arm]}
+                              for pair in range(pairs) for arm in (arms or _arm_names(main_profile))]
     if step == "analyze":
-        cmds = [{"name": "stage7-h1", "argv": [PY, "scripts/stage7_analyze.py", "--profile", main_profile,
-                                               "--tag", "main", "--arm-a", "routed", "--arm-b", "independent"]}]
-        for arm in arms or [a for a in _arm_names(main_profile) if a.startswith("routed_cost")]:
-            cmds.append({"name": f"stage7-{arm}", "argv": [PY, "scripts/stage7_analyze.py", "--profile",
-                                                           main_profile, "--tag", "main", "--arm-a", arm,
-                                                           "--arm-b", "routed"]})
-        return main_profile, cmds
-    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | analyze | datacheck")
+        # One process: H1 (routed vs independent) and H2 for every cost arm (each vs routed).
+        argv = [PY, "scripts/stage7_analyze.py", "--profile", main_profile, "--tag", "main",
+                "--arm-a", "routed", "--arm-b", "independent"]
+        for arm in arms or []:
+            argv += ["--h2-arm", arm]
+        return main_profile, [{"name": "stage7", "argv": argv}]
+    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | paired | final | replay | hints | analyze | datacheck")
 
 
 def _arm_names(profile: str) -> list[str]:
@@ -163,11 +203,18 @@ def _arm_names(profile: str) -> list[str]:
 
 
 @app.local_entrypoint()
-def main(step: str, profile: str = "", pairs: int = 6, arms: str = ""):
+def main(step: str, profile: str = "", pairs: int = 6, arms: str = "", only: str = ""):
     if step == "datacheck":
         print(datacheck.remote())
         return
     chosen, cmds = _commands(step, profile or None, pairs, [a for a in arms.split(",") if a] or None)
+    if only:   # e.g. --only routed-p014,independent-p003, to resume a few runs
+        cmds = [c for c in cmds if any(c["name"].endswith(f"-{name}") for name in only.split(","))]
     print(f"step {step}: profile {chosen}, {len(cmds)} process(es)")
-    for name, result in run_many.remote(cmds, step).items():
+    if step == "final":
+        groups = [[c for c in cmds if c["block"] == b] for b in range(4)]
+        results = run_split.remote([g for g in groups if g], step)
+    else:
+        results = run_many.remote(cmds, step)
+    for name, result in results.items():
         print(f"--- {name}: exit {result['exit_code']}\n{result['log_tail']}\n")

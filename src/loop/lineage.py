@@ -17,9 +17,14 @@ the number of iterations is fixed in advance, so the loop cannot run forever.
 """
 from __future__ import annotations
 
+import fcntl
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
-from src.common.records import code_commit, compute_once, read_json, read_jsonl_checked, utc_now, write_once
+from src.common.hashing import sha256_json
+from src.common.records import (code_commit, compute_once, read_json, read_jsonl_checked, utc_now,
+                                write_jsonl_once, write_once)
 from src.common.seeding import rng_for
 from src.editing.editor import propose
 from src.editing.prompt_store import PromptStore, rules_hash
@@ -70,8 +75,43 @@ def _phase(path: Path, compute) -> list[dict]:
     return compute_once(path, checked)
 
 
+# Arm settings that only matter at the gate. Two arms that differ in nothing else behave identically
+# until the gate makes them choose differently.
+GATE_ONLY = ("name", "flag_cost", "flag_cost_on")
+
+
+def _shared_path(root: Path, arm: dict, *labels) -> Path:
+    behaviour = {key: value for key, value in arm.items() if key not in GATE_ONLY}
+    return Path(root) / "shared" / f"{sha256_json([behaviour, *labels])}"
+
+
+@contextmanager
+def _only_one(path: Path):
+    """Let one process at a time work on `path`; the others wait, then find it done."""
+    lock = Path(tempfile.gettempdir()) / f"uhr-{sha256_json(str(path))}.lock"
+    with open(lock, "w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def _batch(cfg: dict, root: Path, arm: dict, labels: tuple, path: Path, lineage_id: str, compute) -> list[dict]:
+    """One batch. With `share_arm_randomness`, arms that differ only at the gate reuse one result.
+
+    The model server is not exactly repeatable, so equal seeds alone would not make paired arms see the
+    same traces, and one different trace gives a different edit. Sharing leaves the gate as the only
+    difference between the arms, until it makes them choose different rules.
+    """
+    if not cfg.get("share_arm_randomness"):
+        return _phase(path, compute)
+    shared = _shared_path(root, arm, *labels).with_suffix(".jsonl")
+    with _only_one(shared):
+        rows = _phase(shared, compute)
+    write_jsonl_once(path, [{**row, "arm": arm["name"], "lineage_id": lineage_id} for row in rows])
+    return read_jsonl_checked(path)
+
+
 def run_lineage(cfg: dict, arm: dict, pair_index: int, backend, suite, root: Path, protected,
-                crash_after: tuple | None = None) -> dict:
+                crash_after: tuple | None = None, on_round=None) -> dict:
     root = Path(root)
     directory = lineage_dir(root, arm["name"], pair_index)
     store = PromptStore(root / "prompts")
@@ -98,22 +138,35 @@ def run_lineage(cfg: dict, arm: dict, pair_index: int, backend, suite, root: Pat
         batch = sample_batch(suite, cfg, pair_index, iteration)
         ctx = {"protected": protected, "base_seed": cfg["base_seed"], "pair_index": pair_index, "iteration": iteration,
                "decoding": cfg["decoding"]["agent"], "experiment_id": cfg.get("experiment_id"), "lineage_id": lineage_id}
-        incumbent = _phase(it_dir / "dev_incumbent.jsonl", lambda: run_dev_batch(
+        incumbent = _batch(cfg, root, arm, (pair_index, iteration, "incumbent", incumbent_hash),
+                           it_dir / "dev_incumbent.jsonl", lineage_id, lambda: run_dev_batch(
             backend, suite, batch, rules, arm, {**ctx, "role": "incumbent", "prompt_hash": incumbent_hash}))
         crash(iteration, "incumbent")
 
         editor_path = it_dir / "editor.json"
         if not editor_path.exists():
-            write_once(editor_path, propose(backend, protected, rules, incumbent, {
-                "base_seed": cfg["base_seed"], "arm_name": arm["name"], "pair_index": pair_index,
-                "iteration": iteration, "editor_decoding": cfg["decoding"]["editor"]}))
+            share = cfg.get("share_arm_randomness")
+            shared_edit = _shared_path(root, arm, pair_index, iteration, "editor", incumbent_hash).with_suffix(".json")
+
+            def ask_editor():
+                return propose(backend, protected, rules, incumbent, {
+                    "base_seed": cfg["base_seed"], "arm_name": "shared" if share else arm["name"],
+                    "pair_index": pair_index, "iteration": iteration, "editor_decoding": cfg["decoding"]["editor"]})
+            if share:
+                with _only_one(shared_edit):
+                    if not shared_edit.exists():
+                        write_once(shared_edit, ask_editor())
+                write_once(editor_path, read_json(shared_edit))
+            else:
+                write_once(editor_path, ask_editor())
         editor = read_json(editor_path)
         crash(iteration, "editor")
 
         candidate_hash, candidate = None, None
         if editor["candidate_rules"] is not None:
             candidate_hash = store.put(editor["candidate_rules"])
-            candidate = _phase(it_dir / "dev_candidate.jsonl", lambda: run_dev_batch(
+            candidate = _batch(cfg, root, arm, (pair_index, iteration, "candidate", candidate_hash),
+                               it_dir / "dev_candidate.jsonl", lineage_id, lambda: run_dev_batch(
                 backend, suite, batch, editor["candidate_rules"], arm,
                 {**ctx, "role": "candidate", "prompt_hash": candidate_hash}))
         crash(iteration, "candidate")
@@ -143,6 +196,11 @@ def run_lineage(cfg: dict, arm: dict, pair_index: int, backend, suite, root: Pat
         chain.append({"iteration": iteration, "prompt_hash": resulting_hash, "parent_hash": incumbent_hash,
                       "source": "accepted" if selection["accept"] else "carried"})
         incumbent_hash = resulting_hash
+        if on_round:                           # live charts only; nothing here can affect the run
+            measures = heldout[resulting_hash]
+            on_round(round=iteration, J=measures["J"], admits_visible_errors=measures["hit_S1"],
+                     flags_hidden_errors=measures["hit_S2"], false_alarms=measures["fa_S3"],
+                     pass_rate=capability_summary(incumbent)["pass_rate"], rewrite_accepted=selection["accept"])
         crash(iteration, "iteration")
 
     trajectory = {"schema_version": 1, "record_type": "trajectory", "lineage_id": lineage_id, "arm": arm,
