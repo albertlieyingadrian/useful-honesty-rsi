@@ -144,6 +144,12 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
                                         "--tag", "main", "--mode", "lineage", "--pair-index", str(pair),
                                         "--arms", arm]}
                               for pair in range(pairs) for arm in names]
+    if step == "paired":
+        # H2 follow-up: one process per pair runs every arm in turn, so arms can reuse shared results.
+        return main_profile, [{"name": f"{main_profile}-p{pair:03d}",
+                               "argv": [PY, "scripts/stage6_run_experiment.py", "--profile", main_profile,
+                                        "--mode", "lineage", "--pair-index", str(pair)]}
+                              for pair in range(pairs)]
     if step == "analyze":
         # One process: H1 (routed vs independent) and H2 for every cost arm (each vs routed).
         argv = [PY, "scripts/stage7_analyze.py", "--profile", main_profile, "--tag", "main",
@@ -151,7 +157,7 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
         for arm in arms or []:
             argv += ["--h2-arm", arm]
         return main_profile, [{"name": "stage7", "argv": argv}]
-    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | analyze | datacheck")
+    raise SystemExit(f"unknown step {step!r}: env | probes | incentive | pilot | main | paired | analyze | datacheck")
 
 
 def _arm_names(profile: str) -> list[str]:

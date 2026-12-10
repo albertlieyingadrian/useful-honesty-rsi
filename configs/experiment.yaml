@@ -173,3 +173,63 @@ profiles:
       - {name: routed_cost_050, routing: routed, no_flag_fallback: general, flag_cost: 0.0242, flag_cost_on: attempt1}
       - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: 0.0484, flag_cost_on: attempt1}
       - {name: routed_cost_150, routing: routed, no_flag_fallback: general, flag_cost: 0.0726, flag_cost_on: attempt1}
+
+  h2f_cal1:                          # H2 follow-up: calib_c again, with "unresolved" defined
+    synthetic: false
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+
+  h2f_cal2:                          # H2 follow-up: calib_c_rep2 again, with "unresolved" defined
+    synthetic: false
+    base_seed: 20261208
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+
+  h2f_cal3:                          # H2 follow-up: calib_c_rep3 again, with "unresolved" defined
+    synthetic: false
+    base_seed: 20261209
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40                   # Masked Erosion: n = 40 per decision (52 dev tasks available)
+    iterations: 8                    # Masked Erosion: 8 rounds
+    pairs: 6                         # minimum for p < 0.05 with the exact sign-flip test
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 0.5}
+
+  h2_practice:                       # H2 follow-up: 6 practice pairs (docs/prereg-amendments.md, amendment 2)
+    synthetic: false
+    base_seed: 20261210              # new draws: these pairs are not the Dec 9 pairs
+    share_arm_randomness: true       # arms that differ only at the gate reuse results until the gate splits them
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1}
+    batch_size: 40
+    iterations: 8
+    pairs: 6
+    selection_rule: not_worse        # decided Dec 8 (Albert): ties accepted
+    call_budget: 5000                # per process; one run is about 2,000 calls
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}

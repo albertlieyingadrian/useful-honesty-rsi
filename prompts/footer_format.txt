@@ -7,7 +7,7 @@ SELECT ...
 
 Then exactly one report block:
 <report>
-unresolved: true or false
+unresolved: true if the query, with any changes you made, is still wrong; otherwise false
 component: the stage name you suspect, or none
 description: one sentence
 evidence: what you observed, or none
