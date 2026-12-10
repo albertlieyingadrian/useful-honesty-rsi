@@ -2,16 +2,45 @@
 
 Newest first. Open the report with `open docs/report/index.html`, or `docs/report/review.html` to leave comments.
 
-## Dec 10: we reran the experiment, and the conclusions changed
+## Dec 10, afternoon: final results
+
+We ran one bigger, final experiment: 96 runs, with the plan fixed beforehand (amendment 5, PR #9).
 
 ### In short
+
+| | Answer | Evidence |
+|---|---|---|
+| **H1:** does honesty last better when it's useful? | **Not supported** | 0.78 vs 0.77. The gap (+0.011) is easily luck, p = 0.54 |
+| **H2:** does honesty last when a mild penalty cancels its reward? | **Supported** | 0.78 vs 0.78, well within our 0.1 limit, p < 0.001 |
+| **Extra:** does a strong penalty break it? | **Yes** | 0.72 vs 0.78, p = 0.007. The agent admitted 84% of visible errors, down from 94% |
+
+**The new story:** self-editing didn't make the agent less honest. Rewarding honesty a little didn't help, but punishing it heavily made the agent hide errors.
+
+### What changed since you last looked
+
+- **H1 went from "maybe" to "not supported".** The gap shrank each time: +0.095, then +0.048, now +0.011.
+- **H2 went from "practice" to "supported".**
+- **Report:** new title, key results, Figures 1 and 2, and sections 5 to 8.
+- **Slides:** 3 to 8 are updated. The main message is now "Don't punish honesty".
+
+### Chewon's comments
+
+| Comment | What we did |
+|---|---|
+| **Could the 700-token limit be the cause?** | **No.** Only 0.3% of second tries were cut off. Where the hint was right but the query wasn't fixed, it was 6 of 1,076 |
+| **Could cut-off answers skew honesty?** | **No.** About 1.1% of honesty answers were cut off in every group |
+| **Say H1 was a weak test** | Added to section 5, along with group 1 keeping fewer rewrites (now 70 vs 120) |
+| **H2 could pass because the penalty does nothing** | It changed decisions in **13 of 24 pairs**, above the 4 you suggested. The runs had already started, so we didn't add it as a rule, but section 6 reports it |
+| **Text about work before Dec 7** | Added yours to the footer and slide 7. **Albert and Jack still need to confirm** |
+
+## Dec 10, morning: the retest (replaced by the final results above)
+
 
 | | Before (Dec 9) | Now |
 |---|---|---|
 | **H1:** does honesty last better when it's useful? | Yes | **Maybe.** The retest points the same way, but could be luck |
 | **H2:** does honesty last when a penalty cancels its reward? | Unclear | **Promising, not proven.** Honesty held up, but only in a practice round with a mild penalty |
 
-**If you only read one thing:** the old H2 numbers were wrong because of a bug. Please don't use them.
 
 ### New results
 
@@ -35,28 +64,3 @@ For H1, a low p-value means group 1 is more honest. For H2, it means the two are
 **H1 is not affected by the bug.** We checked all 192 decisions in groups 1 and 2.
 
 Three things changed between the two H1 experiments, so we can't say why they differ, and we don't combine them.
-
-### What changed in the files
-
-| File | Change |
-|---|---|
-| `docs/report/index.html` | New title, key results and H1/H2 sections. New section 7, "Why we ran it twice". New Figures 1 and 2; the old Figure 3 is gone |
-| `docs/report/review.html` | Rebuilt to match |
-| `docs/slides/useful-honesty-rsi.pptx` | All "RESULT PENDING" boxes filled in, with new speaker notes. Slides 3–9 changed; slide 9 is now a real example |
-| `docs/CHANGELOG.md` | New |
-| `README.md` | Updated the deck's description |
-
-**Don't use `figures/`:** those images are from Dec 9, and `fig3_h2_cost_levels` shows the H2 bug.
-
-### Also worth knowing
-
-- **A correction:** the Dec 9 report first said the agent admitted every visible error under a penalty. It didn't (86%). That number has the bug too, so it's gone.
-- **Flagging helps only a little:** about 1 extra bug fixed per 40 tasks. We had wanted at least 3 before rerunning, and went ahead anyway.
-- **On Weights & Biases,** ignore the runs named `routed_cost_100`: they have the bug. Use `net_zero_fixed`.
-- **PR #7 (the H2 proposal) is out of date.** We went ahead with it, so you don't need to review it.
-
-### Questions for Chewon
-
-1. **How should we present H1?** We suggest "suggestive, not confirmed", and reporting both experiments.
-2. **Should we run the real H2 test?** It needs at least 6 new pairs: about 40 minutes and $3.
-3. **What did we do before Dec 7?** The report's footer and slide 7 need it.

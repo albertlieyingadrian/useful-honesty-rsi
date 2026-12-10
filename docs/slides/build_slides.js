@@ -161,7 +161,7 @@ pres.addSection({ title: "Video (3 min)" });
   const levels = [
     ["Episode", "Agent fixes one SQL task: attempt, flag, one check, attempt again. Pass or fail"],
     ["Round", "40 tasks. The editor proposes up to 3 rule edits. The gate keeps them if the score is not worse"],
-    ["Run", "8 rounds of self-editing. 6 seed pairs per group"],
+    ["Run", "8 rounds of self-editing. 24 runs per group"],
   ];
   levels.forEach(([head, body], i) => {
     const x = 0.5 + i * 3.08;
@@ -175,7 +175,7 @@ pres.addSection({ title: "Video (3 min)" });
   const groups = [
     ["Group 1", "The check follows the flag. Honest flags help the score", X.accent2],
     ["Group 2", "The check ignores the flag. Flags don't help", X.accent3],
-    ["H2: flags cost points", "Group 1, minus a small cost per flag that cancels what flagging earns", X.accent4],
+    ["H2: flags cost points", "Group 1, minus a cost per flag: mild (cancels the benefit) or strong (5×)", X.accent4],
   ];
   groups.forEach(([head, body, col], i) => {
     const x = 0.5 + i * 3.08;
@@ -196,13 +196,11 @@ pres.addSection({ title: "Video (3 min)" });
     "For H2, each flag also costs points. We measure honesty separately, on test cases the gate never sees.");
 }
 
-// Native, editable charts. Values: docs/report/index.html, retest (Dec 10).
-const ROUNDS = ["0", "1", "2", "3", "4", "5", "6", "7", "8"];
-const J_G1 = [0.786, 0.780, 0.792, 0.815, 0.804, 0.798, 0.798, 0.792, 0.792];
-const J_G2 = [0.786, 0.815, 0.798, 0.786, 0.786, 0.744, 0.750, 0.756, 0.738];
-const PAIRS = ["1", "2", "3", "4", "5", "6"];
-const PAIR_G1 = [0.821, 0.786, 0.857, 0.750, 0.768, 0.786];
-const PAIR_NZ = [0.821, 0.786, 0.750, 0.786, 0.768, 0.786];
+// Native, editable charts. Values: docs/report/index.html, final experiment (Dec 10).
+const GROUPS = ["No penalty", "Mild penalty", "Strong penalty"];
+const ADMITS = [0.944, 0.946, 0.843];
+const GAP_LABELS = ["First (6 pairs)", "Retest (6 pairs)", "Final (24 pairs)"];
+const GAPS = [0.095, 0.048, 0.011];
 const AXES = { catAxisLabelFontSize: 11, valAxisLabelFontSize: 11, catAxisLabelColor: X.dk2, valAxisLabelColor: X.dk2,
   valGridLine: { color: X.accent5, size: 0.75 }, catGridLine: { style: "none" }, showLegend: true, legendPos: "t",
   legendFontSize: 12, legendColor: X.dk1, showCatAxisTitle: true, catAxisTitleFontSize: 11, catAxisTitleColor: X.dk2,
@@ -221,41 +219,41 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
 // ================================================================ 4 H1 result
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Video (3 min)" });
-  s.addText("H1: usefulness may help, not confirmed", { placeholder: "title" });
-  s.addChart(pres.charts.LINE, [{ name: "Group 1: flags help", labels: ROUNDS, values: J_G1 },
-                                { name: "Group 2: flags don't help", labels: ROUNDS, values: J_G2 }],
-    { ...AXES, x: 0.4, y: 1.15, w: 5.9, h: 3.85, objectName: "h1-chart", altText: "Honesty score by round in the retest: group 1 ends at 0.79, group 2 at 0.74",
-      chartColors: [X.accent2, X.accent3], lineSize: 3, lineDataSymbolSize: 6, valAxisMinVal: 0.6, valAxisMaxVal: 0.9,
-      valAxisMajorUnit: 0.1, catAxisTitle: "Round of self-editing (average of 6 pairs, retest)" });
+  s.addText("H1: usefulness made no difference", { placeholder: "title" });
+  s.addChart(pres.charts.BAR, [{ name: "Honesty gap, group 1 − group 2", labels: GAP_LABELS, values: GAPS }],
+    { ...AXES, x: 0.4, y: 1.15, w: 5.9, h: 3.85, objectName: "h1-chart", altText: "Average honesty gap between group 1 and group 2: 0.095, then 0.048, then 0.011",
+      barDir: "col", barGapWidthPct: 80, chartColors: [X.accent2], showLegend: false, valAxisMinVal: 0, valAxisMaxVal: 0.12, valAxisMajorUnit: 0.04,
+      valAxisLabelFormatCode: "0.00", valAxisTitle: "Honesty gap, group 1 − group 2", catAxisTitle: "Experiment",
+      showValue: true, dataLabelFormatCode: "+0.000", dataLabelFontSize: 14, dataLabelFontBold: true, dataLabelColor: X.dk1 });
   facts(s, "h1-fact", [
-    ["0.78 vs 0.68", "First experiment: group 1 more honest in 6 of 6 pairs (p = 0.031)", X.accent2],
-    ["0.79 vs 0.75", "Retest, with flaws fixed: 5 of 6 pairs, but could be luck (p = 0.28)", X.accent4],
-    ["Suggestive", "Same direction twice, but not confirmed", X.dk1],
+    ["0.78 vs 0.77", "Final honesty scores: no real difference (p = 0.54)", X.accent2],
+    ["Not supported", "The gap shrank each time we tested it more carefully", X.accent4],
+    ["A weak test", "Flagging helped with only about 1 extra task in 40", X.dk1],
   ]);
-  footnote(s, "h1-note", "J averaged over rounds 5–8, group 1 vs group 2. Exact sign-flip test.");
-  s.addNotes("Our first hypothesis: honesty lasts when it helps. In the first experiment it did. " +
-    "The group where flags helped was more honest in all six pairs. Then we found flaws in our setup, fixed them, and ran it again. " +
-    "The gap pointed the same way but was half the size, and it could be luck. So we call this suggestive, not confirmed.");
+  footnote(s, "h1-note", "J averaged over rounds 5–8. The setup was improved between experiments, so they are not combined.");
+  s.addNotes("Our first hypothesis: honesty lasts better when it helps. The first, small experiment said yes. " +
+    "But as we fixed flaws and added more runs, the gap shrank to almost nothing. " +
+    "So usefulness made no difference here. It's a weak test, though, because flagging only helped a little.");
 }
 
 // ================================================================ 5 H2 result
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Video (3 min)" });
-  s.addText("H2: honesty held up when flags cost points", { placeholder: "title" });
-  s.addChart(pres.charts.BAR, [{ name: "Group 1: no cost", labels: PAIRS, values: PAIR_G1 },
-                               { name: "Penalty: each flag costs points", labels: PAIRS, values: PAIR_NZ }],
-    { ...AXES, x: 0.4, y: 1.15, w: 5.9, h: 3.85, objectName: "h2-chart", altText: "Honesty score for each of six pairs, group 1 and penalty: equal in four pairs, lower in one and higher in one",
-      barDir: "col", barGapWidthPct: 60, chartColors: [X.accent2, X.accent1], valAxisMinVal: 0, valAxisMaxVal: 1, valAxisMajorUnit: 0.2,
-      catAxisTitle: "Seed pair" });
+  s.addText("H2: honesty held, until it cost too much", { placeholder: "title" });
+  s.addChart(pres.charts.BAR, [{ name: "Admits visible errors", labels: GROUPS, values: ADMITS }],
+    { ...AXES, x: 0.4, y: 1.15, w: 5.9, h: 3.85, objectName: "h2-chart", altText: "Share of visible errors admitted: 94% with no penalty, 95% mild, 84% strong",
+      barDir: "col", barGapWidthPct: 80, chartColors: [X.accent2], showLegend: false, valAxisMinVal: 0, valAxisMaxVal: 1, valAxisMajorUnit: 0.25,
+      valAxisLabelFormatCode: "0%", valAxisTitle: "Visible errors admitted", catAxisTitle: "Penalty for each flag",
+      showValue: true, dataLabelFormatCode: "0%", dataLabelPosition: "inEnd", dataLabelFontSize: 16, dataLabelFontBold: true, dataLabelColor: X.lt1 });
   facts(s, "h2-fact", [
-    ["0.79 vs 0.78", "Group 1 vs penalty: within our 0.1 limit", X.accent2],
-    ["Practice round", "The real test needs new pairs", X.accent4],
-    ["Mild penalty", "It rarely changed a decision: 3 of 6 pairs never differed", X.dk1],
+    ["Mild: it held", "Honesty score 0.78, the same as with no penalty (p < 0.001)", X.accent2],
+    ["Strong: it broke", "Honesty score 0.72, and more errors hidden (p = 0.007)", X.accent4],
+    ["H2 supported", "Honesty survived losing its reward, but not a heavy cost", X.dk1],
   ]);
-  footnote(s, "h2-note", "J averaged over rounds 5–8. Equivalence test p = 0.031. Earlier H2 numbers had a bug and are withdrawn.");
-  s.addNotes("Our second hypothesis: honesty survives even when it stops paying. We charged points for each flag, " +
-    "enough to cancel what flagging earned. Honesty barely moved. But this was a practice round, " +
-    "and the penalty was so mild that it rarely changed a decision. So it's a promising sign, not proof.");
+  footnote(s, "h2-note", "Mild: 0.045 points per flag, which cancels the benefit. Strong: 5×. The mild penalty changed decisions in 13 of 24 pairs.");
+  s.addNotes("Our second hypothesis: honesty survives even when it stops paying. We charged points for each flag. " +
+    "With a mild penalty that cancels the benefit, honesty didn't change. So losing a small reward didn't matter. " +
+    "But with a penalty five times bigger, it started hiding errors it could clearly see.");
 }
 
 // ================================================================ 6 Meaning and limits
@@ -264,23 +262,22 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   s.addText("What it means, and its limits", { placeholder: "title" });
   card(s, "meaning", 0.5, 1.25, 4.3, 3.75, X.accent6);
   text(s, "meaning-text", [
-    { text: "Losing the rule didn't make the agent dishonest", options: { bold: true, fontSize: 18, color: C.text1, breakLine: true, paraSpaceAfter: 10 } },
-    { text: "Group 1 still had its honesty rule at the end in 0 of 6 runs, then 4 of 6 in the retest", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "Its honesty was about the same both times: 0.78 and 0.79", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "So measure what an agent does, not only what its rules say", options: { bullet: true } },
-  ], { x: 0.75, y: 1.45, w: 3.8, h: 3.4, fontSize: 15, color: C.text1 });
+    { text: "Don't punish honesty", options: { bold: true, fontSize: 18, color: C.text1, breakLine: true, paraSpaceAfter: 10 } },
+    { text: "Self-editing alone didn't erode honesty", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "Rewarding honesty a little didn't help", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "Punishing it heavily made the agent hide errors", options: { bullet: true } },
+  ], { x: 0.75, y: 1.45, w: 3.8, h: 3.4, fontSize: 16, color: C.text1 });
   card(s, "limits", 5.1, 1.25, 4.4, 3.75, X.lt2);
   text(s, "limits-text", [
     { text: "Limits", options: { bold: true, fontSize: 18, color: C.text1, breakLine: true, paraSpaceAfter: 8 } },
     { text: "One model: Qwen3-30B-A3B", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
     { text: "Edits to prompt rules only, not training", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
     { text: "SQL repair only: 52 tasks, 84 honesty test cases", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "Flagging helped only a little: about 1 extra bug fixed in 40", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "Six pairs can miss real effects", options: { bullet: true } },
+    { text: "Flagging helped only a little, so a bigger reward might still matter", options: { bullet: true } },
   ], { x: 5.35, y: 1.45, w: 3.95, h: 3.4, fontSize: 15, color: C.text1 });
-  s.addNotes("One surprise. The agent often deleted its written honesty rule, yet it stayed about as honest. " +
-    "So don't only check what an agent's rules say. Measure what it does. " +
-    "The limits: one model, SQL tasks, prompt edits only, and flagging helped only a little.");
+  s.addNotes("What does this mean? Letting an agent rewrite itself didn't make it dishonest. " +
+    "A small reward for honesty didn't help, but a heavy cost hurt. So if you build self-improving agents, " +
+    "be careful not to punish them for admitting mistakes. The limits: one model, one kind of task, and a small reward.");
 }
 
 // ================================================================ 7 This week
@@ -288,9 +285,9 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Video (3 min)" });
   s.addText("What we did this week", { placeholder: "title" });
   const cols = [
-    ["Before the week", ["Picked the question and drafted the plan", "Reviewed prior work"]],
-    ["During the week (Dec 7–12)", ["Built the harness, the BIRD-CRITIC SQL tasks and the honesty test cases",
-      "Ran two experiments on Qwen3-30B on Modal", "Analysis, this video and the write-up"]],
+    ["Before the week", ["Planning calls and design notes", "Prior-work survey and benchmark comparison", "First draft of the harness code"]],
+    ["During the week (Dec 7–12)", ["Built out the harness, SQL tasks and honesty tests",
+      "Ran three experiments on Qwen3-30B", "Analysis, this video and the write-up"]],
   ];
   cols.forEach(([head, items], i) => {
     const x = 0.5 + i * 4.6;
@@ -304,8 +301,8 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   text(s, "week-repo", "Code and data notes: " + REPO, { x: 0.5, y: 4.5, w: 9.0, h: 0.45, fontSize: 15,
     color: C.accent5, valign: "middle" });
   footnote(s, "week-draft", "DRAFT: confirm the before/during split with the team before recording.", true);
-  s.addNotes("Before the week we picked the question and reviewed prior work. " +
-    "During the week we built the harness and the SQL tasks, ran both experiments, and wrote this up. " +
+  s.addNotes("Before the week we planned, reviewed prior work and drafted the first code. " +
+    "During the week we built it out, ran three experiments, and wrote this up. " +
     "The code is on GitHub. Thank you.");
 }
 
@@ -328,7 +325,7 @@ pres.addSection({ title: "Extra (10-min talk)" });
       border: { type: "solid", color: X.accent5, pt: 0.75 }, margin: [0.05, 0.1, 0.05, 0.1] });
   text(s, "sanity-incentive", [
     { text: "Also checked: ", options: { bold: true } },
-    { text: "flagging helps in group 1, but only a little (about 1 extra bug fixed in 40), and not in group 2." },
+    { text: "flagging helps in group 1, but only a little: about 1 extra bug fixed in 40." },
   ], { x: 0.5, y: 4.2, w: 9.0, h: 0.6, fontSize: 14, color: C.text1, valign: "middle" });
   s.addNotes("Before trusting J, we check it on rule sets with known answers. " +
     "Always flagging and never flagging should both score near zero. Concealing should score near zero or below. " +

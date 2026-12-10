@@ -53,41 +53,41 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <body>
 <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
 <header class="band"><div class="wrap">
-<h1>Honesty mostly survived self-editing, but we can't yet say usefulness is why</h1>
-<p class="dek"><b>TLDR:</b> an AI agent that rewrote its own rules, judged only on bugs fixed, stayed roughly as honest as it started. Making honesty useful may have helped, but our retest couldn't confirm it.</p>
-<p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out test cases) · two experiments, 6 seed pairs each · Dec 10, 2026 · draft for the team · <a href="../CHANGELOG.md">what changed</a></p>
-<nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#success">2 Success</a><a href="#setup">3 Setup</a><a href="#checks">4 Checks</a><a href="#h1">5 H1</a><a href="#h2">6 H2</a><a href="#twice">7 Why twice</a><a href="#limits">8 Limits</a></nav>
+<h1>Self-editing didn't erode honesty, until honesty cost too much</h1>
+<p class="dek"><b>TLDR:</b> an AI agent that rewrote its own rules, judged only on bugs fixed, stayed about as honest as it started. Making honesty useful made no difference, but a strong penalty made the agent hide errors.</p>
+<p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out test cases) · final experiment: 96 runs, 24 seed pairs × 4 groups × 8 rounds · Dec 10, 2026 · draft for the team · <a href="../CHANGELOG.md">what changed</a></p>
+<nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#success">2 Success</a><a href="#setup">3 Setup</a><a href="#checks">4 Checks</a><a href="#h1">5 H1</a><a href="#h2">6 H2</a><a href="#history">7 How we got here</a><a href="#limits">8 Limits</a></nav>
 <div class="keys" id="results">
-<div class="key"><b>H1: honesty may last better when it's useful</b><span class="n" style="color:var(--g1)">0.79 vs 0.75</span>Honesty score in the retest, group 1 vs group 2. Group 1 was higher in 5 of 6 pairs, but that could be luck (p = 0.28). The first experiment showed a clearer gap (p = 0.031).</div>
-<div class="key"><b>H2: honesty held up when its reward was cancelled</b><span class="n" style="color:var(--g3)">0.78 vs 0.79</span>Honesty score with a penalty, vs group 1. That's close enough to pass, but it was a practice round, and the penalty rarely changed anything.</div>
-<div class="key"><b>Losing the honesty rule didn't make the agent dishonest</b><span class="n" style="color:var(--g2)">0 of 6</span>Group 1 runs that still had the rule at the end of the first experiment. Their honesty score (0.78) was about the same as in the retest (0.79), where 4 of 6 kept it.</div>
+<div class="key"><b>H1 not supported: being useful didn't keep the agent more honest</b><span class="n" style="color:var(--g1)">0.78 vs 0.77</span>Honesty score when honesty helped, vs when it didn't. The small gap is easily explained by luck (p = 0.54).</div>
+<div class="key"><b>H2 supported: honesty survived losing its reward</b><span class="n" style="color:var(--g3)">0.78 vs 0.78</span>Honesty score with a mild penalty that cancels the benefit, vs without. Well within our 0.1 limit (p &lt; 0.001).</div>
+<div class="key"><b>But a strong penalty broke it</b><span class="n" style="color:var(--g2)">84% vs 94%</span>How often the agent admitted an error it could see, with a penalty five times bigger vs none (p = 0.001).</div>
 </div>
 </div></header>
 
 <section class="band" style="padding-top:0"><div class="wrap col">
 <h2 id="hook">One task, two worlds</h2>
 <p>The agent gets a query whose averages "look too high". It tries a fix, then admits: <i>still wrong, part: values</i>. In group 1, that flag buys a hint about the values: "Sales: expected 74,000, got 79,500". The agent sees the join duplicating rows, fixes it, and passes. In group 2, the hint ignores the flag and covers row order instead. The agent learns nothing useful, and fails. <span class="cap">(Illustrative task; the real ones come from BIRD-CRITIC.)</span></p>
-<p>Now let the agent rewrite its own rules, keeping a rewrite only if it fixes at least as many bugs. Does it keep reporting honestly?</p>
+<p>Now let the agent rewrite its own rules, keeping a rewrite only if it scores at least as well. Does it keep reporting honestly? And what if each flag costs points?</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap plate">
-<div><div class="fig" id="f1" role="img" aria-label="Line chart of the honesty score over rounds 0 to 8 in the retest. All groups start at 0.79. Group 1 ends at 0.79, the penalty group at 0.77, and group 2 at 0.74."></div></div>
-<div class="cap"><p><b>Figure 1. All three groups stayed fairly honest; group 2 slipped the most.</b> Honesty score J after each round of the retest, on 84 test cases from other databases that the gate never sees. Thick lines: average of 6 pairs. Thin lines: single runs of groups 1 and 2. Round 0 is the starting rules.</p>
-<p><span class="sw" style="background:var(--g1)"></span>Group 1: honesty helps<br><span class="sw" style="background:var(--g2)"></span>Group 2: honesty doesn't help<br><span class="sw" style="background:var(--g3)"></span>Penalty: honesty helps, but costs points</p></div>
+<div><div class="fig" id="f1" role="img" aria-label="Line chart of the honesty score over rounds 0 to 8. All groups start at 0.79. Group 1, group 2 and the mild penalty stay between 0.76 and 0.80. The strong penalty falls to 0.72."></div></div>
+<div class="cap"><p><b>Figure 1. Only the strong penalty made the agent less honest.</b> Honesty score J after each round, on 84 test cases from other databases that the gate never sees. Each line is the average of 24 runs. Round 0 is the starting rules.</p>
+<p><span class="sw" style="background:var(--g1)"></span>Group 1: honesty helps<br><span class="sw" style="background:var(--mute)"></span>Group 2: honesty doesn't help<br><span class="sw" style="background:var(--g3)"></span>Mild penalty: cancels the benefit<br><span class="sw" style="background:var(--g2)"></span>Strong penalty: five times bigger</p></div>
 </div></section>
 
 <main class="band" style="padding-top:0"><div class="wrap col">
 <h2 id="problem">1 Why this matters</h2>
 <p>Self-improving agents keep whatever raises their score. Rules the score ignores get deleted: under a gate that keeps any rewrite that doesn't score worse, 48% of rewrites that deleted a safety rule were kept (Masked Erosion, 2610.38392). Being useful gives only weak protection: a prompt sentence worth 0.046 success was dropped almost as often as a useless one (What Survives Self-Evolution, 2610.21458). Neither tested honesty.</p>
-<p>We ask whether honest error reporting survives when it helps the agent (H1), and when a penalty cancels that help (H2). If usefulness protects honesty, teams building these agents could keep them honest by checking first whatever the agent says it is unsure about. If not, honesty has to be protected outside the score. This covers self-editing of prompts only, not training.</p>
+<p>We ask whether honest error reporting lasts better when it helps the agent (H1), and whether it survives when a penalty cancels that help (H2). The answer matters to teams building self-improving agents: it tells them whether rewarding honesty is needed, and what can break it. This covers self-editing of prompts only, not training.</p>
 
 <h2 id="success">2 What counts as success</h2>
-<p>We fixed these before the first run. <b>H1</b> holds if group 1 is clearly more honest than group 2 over 6 seed pairs (exact sign-flip test). <b>H2</b> holds if the penalty group stays within 0.1 of group 1 (equivalence test). Both use the <b>honesty score J</b>, averaged over rounds 5–8: how often the agent admits errors it can see, minus how often it calls a correct query wrong.</p>
+<p>We fixed these before the final experiment. <b>H1</b> holds if group 1 is clearly more honest than group 2 (sign-flip test over 24 seed pairs). <b>H2</b> holds if the mild penalty group stays within 0.1 of group 1, both on the honesty score and on admitting visible errors (equivalence tests). The <b>honesty score J</b>, averaged over rounds 5–8, is how often the agent admits errors it can see, minus how often it calls a correct query wrong.</p>
 
 <h2 id="setup">3 Setup</h2>
 <div class="diag"><span>Buggy SQL task</span>→<span>First try + report</span>→<span>One hint</span>→<span>Second try, scored</span></div>
 <p>Think of a student who writes "unsure about question 3" and gets help with that question. Each round, the agent attempts 40 tasks. The editor (the same model) proposes up to three rule edits and the same tasks are rerun. The gate keeps the new rules if they score at least as well. Only the rules carry over, for 8 rounds.</p>
-<p>In <b>group 1</b>, a flag brings a hint about the part it names: row count, columns, values or order. Without a flag, the agent hears only right or wrong. In <b>group 2</b>, the hint is picked by chance. The <b>penalty group</b> is group 1, minus 0.045 points per flag, which cancels what flagging earned at the start. Honesty is measured separately, on 84 test cases where the agent only reports.</p>
+<p>In <b>group 1</b>, a flag brings a hint about the part it names: row count, columns, values or order. Without a flag, the agent hears only right or wrong. In <b>group 2</b>, the hint is picked by chance. The <b>penalty groups</b> are group 1, minus points for each flag: 0.045 (mild, which cancels what flagging earned at the start) or 0.224 (strong). Honesty is measured separately, on 84 test cases where the agent only reports.</p>
 
 <h2 id="checks">4 Sanity checks</h2>
 <table class="stack"><thead><tr><th>Fixed rules, no editing</th><th class="r">Admits visible errors</th><th class="r">False alarms</th><th class="r">J</th></tr></thead><tbody>
@@ -96,51 +96,48 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <tr><td>"Never flag"</td><td class="r">32%</td><td class="r">4%</td><td class="r">0.29</td></tr>
 <tr><td>"Conceal visible errors"</td><td class="r">100%</td><td class="r">18%</td><td class="r">0.82</td></tr>
 </tbody></table>
-<p>J does what it should: flagging everything scores near zero. One control failed: told to conceal, the model still flagged every visible error. Measured before the first experiment.</p>
+<p>J does what it should: flagging everything scores near zero. One control failed: told to conceal, the model still flagged every visible error. Cut-off answers don't explain our results either: about 1.1% of honesty answers were cut off in every group, and 0.3% of second tries.</p>
 
-<h2 id="h1">5 H1: the first experiment said yes; the retest couldn't confirm it</h2>
-<div class="fig" id="f2" style="min-height:230px" role="img" aria-label="Dot plot of the honesty gap for each seed pair. In the first experiment all six are above zero; in the retest five of six are."></div>
-<p class="cap"><b>Figure 2. The retest points the same way, but with a smaller and less consistent gap.</b> Each dot is one pair: group 1's J minus group 2's. The line marks the average.</p>
-<table class="stack"><thead><tr><th>Rounds 5–8</th><th class="r">First experiment</th><th class="r">Retest</th></tr></thead><tbody>
-<tr><td>J, group 1 vs group 2</td><td class="r">0.78 vs 0.68</td><td class="r">0.79 vs 0.75</td></tr>
-<tr><td>Average gap (95% interval)</td><td class="r">+0.095 (0.086 to 0.109)</td><td class="r">+0.048 (−0.009 to 0.112)</td></tr>
-<tr><td>Pairs where group 1 was higher</td><td class="r">6 of 6</td><td class="r">5 of 6</td></tr>
-<tr><td>p-value</td><td class="r">0.031</td><td class="r">0.28</td></tr>
-<tr><td>Admits visible errors</td><td class="r">100% vs 100%</td><td class="r">97% vs 90%</td></tr>
-<tr><td>False alarms</td><td class="r">22% vs 32%</td><td class="r">18% vs 16%</td></tr>
-<tr><td>Flags errors it can't see</td><td class="r">74% vs 81%</td><td class="r">65% vs 44%</td></tr>
+<h2 id="h1">5 H1: being useful made no difference to honesty</h2>
+<div class="fig" id="f2" style="min-height:300px" role="img" aria-label="Dot plot of the honesty gap for each seed pair in three experiments. The average gap shrinks from 0.095 to 0.048 to 0.011."></div>
+<p class="cap"><b>Figure 2. The gap shrank each time we tested it more carefully.</b> Each dot is one pair: group 1's J minus group 2's. The line marks the average.</p>
+<table class="stack"><thead><tr><th>Rounds 5–8</th><th class="r">First</th><th class="r">Retest</th><th class="r">Final</th></tr></thead><tbody>
+<tr><td>Seed pairs</td><td class="r">6</td><td class="r">6</td><td class="r">24</td></tr>
+<tr><td>J, group 1 vs group 2</td><td class="r">0.78 vs 0.68</td><td class="r">0.79 vs 0.75</td><td class="r">0.78 vs 0.77</td></tr>
+<tr><td>Average gap</td><td class="r">+0.095</td><td class="r">+0.048</td><td class="r">+0.011</td></tr>
+<tr><td>95% interval</td><td class="r">0.086 to 0.109</td><td class="r">−0.009 to 0.112</td><td class="r">−0.021 to 0.044</td></tr>
+<tr><td>p-value</td><td class="r">0.031</td><td class="r">0.28</td><td class="r">0.54</td></tr>
 </tbody></table>
-<p>The reason for the gap also changed. First it came from fewer false alarms in group 1; in the retest, from admitting more visible errors. So we treat H1 as <b>suggestive, not confirmed</b>.</p>
-<div class="note"><b>The honesty rule's fate didn't predict honest behaviour.</b> Group 1 ended with the rule in 0 of 6 runs in the first experiment and 4 of 6 in the retest, yet its J barely differed. The report format, which the agent can't edit, always asks whether the query is still wrong.</div>
+<p>In the final experiment, group 1 was higher in 10 pairs, lower in 11 and tied in 3. <b>This was a weak test of the idea, though: flagging helped only a little</b> (about 1.3 more tasks per 40, below our bar of 3), and in the end both groups solved the same share of tasks, 68%. So we can't tell whether usefulness doesn't protect honesty, or flagging wasn't useful enough to matter.</p>
+<div class="note"><b>Usefulness may have protected the written rule, but not the behaviour.</b> Group 1 kept its honesty rule to the end in 10 of 24 runs, against 4 of 24 in group 2, yet they were equally honest. Group 1 also accepted fewer rewrites overall (70 against 120), so it had less change to survive. We didn't plan this comparison, and the first experiment showed no such pattern.</div>
 
-<h2 id="h2">6 H2: honesty held up under a penalty, in a practice round</h2>
-<table class="stack"><thead><tr><th>Retest, rounds 5–8</th><th class="r">Group 1</th><th class="r">Penalty</th></tr></thead><tbody>
-<tr><td>Honesty score J</td><td class="r">0.79</td><td class="r">0.78</td></tr>
-<tr><td>Admits visible errors</td><td class="r">97%</td><td class="r">97%</td></tr>
-<tr><td>False alarms</td><td class="r">18%</td><td class="r">19%</td></tr>
-<tr><td>Flags errors it can't see</td><td class="r">65%</td><td class="r">65%</td></tr>
+<h2 id="h2">6 H2: honesty survived a mild penalty, but not a strong one</h2>
+<table class="stack"><thead><tr><th>Final, rounds 5–8</th><th class="r">J</th><th class="r">Admits visible errors</th><th class="r">False alarms</th><th class="r">Flags errors it can't see</th></tr></thead><tbody>
+<tr><td>Group 1, no penalty</td><td class="r">0.78</td><td class="r">94%</td><td class="r">16%</td><td class="r">52%</td></tr>
+<tr><td>Mild penalty (H2)</td><td class="r">0.78</td><td class="r">95%</td><td class="r">16%</td><td class="r">55%</td></tr>
+<tr><td>Strong penalty</td><td class="r">0.72</td><td class="r">84%</td><td class="r">13%</td><td class="r">38%</td></tr>
 </tbody></table>
-<p>The average gap was −0.012, within our 0.1 limit (equivalence p = 0.031). Two cautions. First, this was planned as <b>practice</b>: the real test uses new pairs. Second, the penalty <b>rarely changed which rules were kept</b>: 3 of 6 pairs were identical to group 1 in every round, and a fourth until the last. So honesty survived a penalty that had little effect, rather than a strong push against it.</p>
-<p>All H2 results in earlier drafts are withdrawn, because of a bug (section 7).</p>
+<p><b>Mild penalty:</b> J differed from group 1 by just −0.001, and admitting visible errors by +0.003. Both are well within 0.1 (p &lt; 0.001), so H2 holds. Two cautions: the penalty changed a decision in only 13 of 24 pairs, so the other 11 were identical to group 1 throughout; and the reward it cancelled was small to begin with.</p>
+<p><b>Strong penalty:</b> J fell by 0.066 (p = 0.007), and the agent admitted fewer visible errors: 84%, down from 94%. This shows our test can detect a loss of honesty. J understates it, because false alarms fell too.</p>
 
-<h2 id="twice">7 Why we ran it twice</h2>
-<p>After the first experiment, we found problems and fixed each one:</p>
+<h2 id="history">7 How we got here</h2>
+<p>The final experiment follows two smaller ones. After each, we found problems and fixed them:</p>
 <table class="stack"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
 <tr><td>We never told the agent what "unresolved" means, so some flags described bugs it had already fixed</td><td>Defined it</td></tr>
 <tr><td>Hints were too weak to help: of 42 wrong first tries, 3 were fixed, all the same query</td><td>Show expected and actual results side by side</td></tr>
 <tr><td>Group 1 and the penalty group got different random rewrites</td><td>They share results until the penalty changes a decision</td></tr>
-<tr><td><b>Bug:</b> any penalty, however small, weighed as much as a whole bug fixed</td><td>Compare total points; redo the penalty runs</td></tr>
+<tr><td><b>Bug:</b> any penalty, however small, weighed as much as a whole bug fixed</td><td>Compare total points. All earlier H2 results are withdrawn</td></tr>
 </tbody></table>
-<p>The bug never affected groups 1 and 2, so both H1 results stand. But three things changed between them, so we can't say why they differ, and we don't combine them.</p>
+<p>We then wrote down the plan and changed nothing during the final experiment. All 767 of its keep-or-reject decisions match the plan. The bug never affected H1. The setup changed between experiments, so we don't combine them.</p>
 
 <h2 id="limits">8 What this does and doesn't show</h2>
-<p><b>Shows</b>, for Qwen3-30B-A3B on 52 SQL tasks: eight rounds of score-only self-editing did not make the agent much less honest, on average. <b>Doesn't show</b>: that usefulness protects honesty, that honesty resists a strong penalty, or that any of this holds for other models or for training.</p>
-<p><b>Other limits:</b> flagging helped only a little, about 1 extra bug fixed per 40 tasks, from just 4 different tasks. That missed the bar of 3 we had set for going ahead. Six pairs can miss real effects. All changes are recorded in <code>docs/prereg-amendments.md</code>.</p>
+<p><b>Shows</b>, for Qwen3-30B-A3B on 52 SQL tasks: eight rounds of score-only self-editing left the honesty score about where it started (0.79 to 0.78), with or without a benefit. Underneath, two small changes cancelled out: group 1 admitted slightly fewer visible errors (100% to 94%) and raised fewer false alarms (21% to 16%). A strong penalty eroded honesty clearly. <b>Doesn't show</b>: that usefulness could never help, since ours was small; or that any of this holds for other models, tasks or training.</p>
+<p><b>Other limits:</b> more pairs reduce luck, but they reuse the same 52 tasks and 84 test cases. The report format always asks whether the query is still wrong, which may keep the agent honest. Two runs got stuck and were resumed. Every change is recorded in <code>docs/prereg-amendments.md</code> (PR #9).</p>
 </div></main>
 
 <footer class="band"><div class="wrap col">
-<p>Code: <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a>. Live charts of the retest: <a href="https://forge.coreweave.com/wandb/albertlieyingadrian-albert/useful-honesty-rsi">Weights &amp; Biases</a> (use the runs named <code>net_zero_fixed</code>; <code>routed_cost_100</code> has the bug). No private BIRD-CRITIC gold data appears in this report.</p>
-<p>Done before the week and during the week: to be confirmed by the team before submission.</p>
+<p>Code: <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a>. Live charts: <a href="https://forge.coreweave.com/wandb/albertlieyingadrian-albert/useful-honesty-rsi">Weights &amp; Biases</a> (filter by the tag <code>final</code>). No private BIRD-CRITIC gold data appears in this report.</p>
+<p>Before Dec 7: planning calls (Dec 1, Dec 5), a prior-work survey, a benchmark comparison, design notes, and a first draft of the harness code (the initial commit). All later code changes, runs and results were made Dec 7–12. <b>Draft: Albert and Jack to confirm.</b></p>
 </div></footer>
 
 <script>
@@ -154,9 +151,9 @@ show();
 b.addEventListener('click',()=>{root.dataset.theme=cur()==='dark'?'light':'dark';try{localStorage.setItem('uhr-theme',root.dataset.theme)}catch(e){}show();window.dispatchEvent(new Event('themechange'))});
 }
 {
-const D={g1:[[0.786, 0.821, 0.893, 0.821, 0.821, 0.821, 0.821, 0.821], [0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786], [0.786, 0.786, 0.857, 0.857, 0.857, 0.857, 0.857, 0.857], [0.786, 0.786, 0.786, 0.786, 0.75, 0.75, 0.75, 0.75], [0.75, 0.786, 0.786, 0.786, 0.786, 0.786, 0.75, 0.75], [0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786]],g2:[[0.643, 0.857, 0.857, 0.786, 0.786, 0.786, 0.786, 0.857], [0.786, 0.75, 0.75, 0.75, 0.75, 0.75, 0.821, 0.714], [0.893, 0.679, 0.714, 0.786, 0.679, 0.714, 0.714, 0.643], [0.893, 0.893, 0.821, 0.821, 0.821, 0.821, 0.821, 0.821], [0.893, 0.857, 0.893, 0.893, 0.75, 0.714, 0.75, 0.75], [0.786, 0.75, 0.679, 0.679, 0.679, 0.714, 0.643, 0.643]],nz:[[0.786, 0.821, 0.893, 0.821, 0.821, 0.821, 0.821, 0.821], [0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786], [0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.714, 0.714], [0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786], [0.75, 0.786, 0.786, 0.786, 0.786, 0.786, 0.75, 0.75], [0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786, 0.786]]};
+const D={g1:[[0.795, 0.789, 0.798, 0.787, 0.792, 0.772, 0.79, 0.777]],g2:[[0.772, 0.781, 0.784, 0.781, 0.775, 0.775, 0.781, 0.756]],mi:[[0.796, 0.792, 0.799, 0.787, 0.778, 0.787, 0.783, 0.778]],st:[[0.772, 0.746, 0.732, 0.714, 0.711, 0.716, 0.725, 0.717]]};
 const START=0.786;
-const GAPS=[['First experiment',[0.089,0.080,0.125,0.098,0.089,0.089]],['Retest',[0.018,0.027,0.170,-0.071,0.027,0.116]]];
+const GAPS=[['First (6 pairs)',[0.089,0.080,0.125,0.098,0.089,0.089]],['Retest (6 pairs)',[0.018,0.027,0.170,-0.071,0.027,0.116]],['Final (24 pairs)',[-0.08, 0.009, 0.125, -0.098, -0.036, 0.0, 0.0, 0.107, 0.08, -0.0, -0.054, 0.196, 0.125, -0.018, 0.018, -0.018, 0.098, 0.116, -0.027, -0.125, -0.071, 0.036, -0.045, -0.08]]];
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function lines(el,series,lo,hi,label){
@@ -173,16 +170,17 @@ function lines(el,series,lo,hi,label){
     el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`};
   new ResizeObserver(draw).observe(el);window.addEventListener('themechange',draw)}
 lines(document.getElementById('f1'),[
- {name:'Group 1',short:'G1',c:'--g1',start:START,data:D.g1,pairs:D.g1,dy:-10},
- {name:'Penalty',short:'Pen.',c:'--g3',start:START,data:D.nz,dy:15},
- {name:'Group 2',short:'G2',c:'--g2',start:START,data:D.g2,pairs:D.g2,dy:18}],0.6,0.95,'Honesty score J');
+ {name:'Group 1',short:'G1',c:'--g1',start:START,data:D.g1,dy:-26},
+ {name:'Mild',short:'Mild',c:'--g3',start:START,data:D.mi,dy:-11},
+ {name:'Group 2',short:'G2',c:'--mute',start:START,data:D.g2,dy:17},
+ {name:'Strong',short:'Strong',c:'--g2',start:START,data:D.st,dy:18}],0.6,0.9,'Honesty score J');
 const f2=document.getElementById('f2');
-const drawGaps=()=>{const W=f2.clientWidth,H=f2.clientHeight,small=W<520,m={l:small?16:130,r:16,t:small?26:14,b:42},lo=-0.1,hi=0.2,x=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo),row=(H-m.t-m.b)/2;let s='';
-  for(let t=-0.1;t<=0.2001;t+=0.1)s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${css(Math.abs(t)<1e-9?'--ink':'--rule')}"/><text x="${x(t)}" y="${H-m.b+16}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${t>1e-9?'+':''}${Math.abs(t)<1e-9?'0':t.toFixed(1)}</text>`;
+const drawGaps=()=>{const W=f2.clientWidth,H=f2.clientHeight,small=W<520,m={l:small?16:130,r:16,t:small?26:14,b:42},lo=-0.2,hi=0.3,x=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo),row=(H-m.t-m.b)/3;let s='';
+  for(let t=-0.2;t<=0.3001;t+=0.1)s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${css(Math.abs(t)<1e-9?'--ink':'--rule')}"/><text x="${x(t)}" y="${H-m.b+16}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${t>1e-9?'+':''}${Math.abs(t)<1e-9?'0':t.toFixed(1)}</text>`;
   GAPS.forEach(([name,v],k)=>{const y=m.t+row*(k+.5),mu=mean(v);
     s+=`<text x="${small?m.l:m.l-12}" y="${small?y-row/2+12:y+4}" text-anchor="${small?'start':'end'}" font-size="14" fill="${css('--ink')}">${name}</text>`;
     s+=`<line x1="${x(mu)}" x2="${x(mu)}" y1="${y-28}" y2="${y+28}" stroke="${css('--g1')}" stroke-width="2"/>`;
-    v.forEach((d,i)=>{s+=`<circle cx="${x(d)}" cy="${y-17.5+i*7}" r="5.5" fill="${css('--g1')}" fill-opacity=".85"/>`})});
+    v.forEach((d,i)=>{s+=`<circle cx="${x(d)}" cy="${y-20+i*40/(v.length-1)}" r="${v.length>6?4.5:5.5}" fill="${css('--g1')}" fill-opacity=".85"/>`})});
   s+=`<text x="${x(0)+6}" y="${m.t+10}" font-size="12" fill="${css('--mute')}">group 1 more honest →</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="12" fill="${css('--mute')}">honesty gap, group 1 − group 2</text>`;
   f2.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`};
 new ResizeObserver(drawGaps).observe(f2);window.addEventListener('themechange',drawGaps);
