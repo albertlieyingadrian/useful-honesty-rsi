@@ -232,4 +232,5 @@ profiles:
               model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
     arms:
       - {name: routed, routing: routed, no_flag_fallback: general}
-      - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
+      - {name: independent, routing: independent, p_general: 0.5}
+      - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: 0.0448, flag_cost_on: attempt1}   # 1 task / 22.33 flags (amendment 3)

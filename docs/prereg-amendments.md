@@ -85,3 +85,32 @@ Group 1 (`routed`) and net zero (`routed_cost_100`), 8 rounds, new seeds. Two me
 - **admits visible errors** (S1 flag rate), also with a 0.1 limit. Added because a fall in S1 can be hidden in J by a fall in false alarms
 
 **These pairs are practice. They are not the H2 test.** They set the number of pairs for the real test from the spread of the gaps only (n for 80% power if the true gap is 0, at least 6), which then uses new pairs. Results from before and after change 2 are not pooled, and H1 would need a rerun under the new wording.
+
+## Amendment 3 (Dec 10): clearer hints, and group 2 added
+
+Written before the 6 pairs run.
+
+### Why
+
+With "unresolved" defined, the re-measured benefit was 0, −1 and −1 extra passes (group 1). Amendment 2's stop rule applied, so the pairs were not run. Of 42 wrong first attempts, 21 drew a hint about a part that really was wrong, and only 3 were then fixed, all the same query.
+
+### What changed: the hints only
+
+A part check now shows expected and actual rows side by side and says whether the query as a whole is still wrong. The end-to-end check still doesn't say what is wrong. Both groups get the same hints; group 2's part is still random. What counts as a pass is unchanged, and names of computed columns are hidden because they reveal the answer. A part check also no longer shows expected column formulas, which variant C did.
+
+### Result on the same three batches
+
+| Extra passes (starting rules − never flag) | Batch 1 | Batch 2 | Batch 3 | Mean |
+|---|---|---|---|---|
+| Group 1 | +1 | +2 | +1 | +1.33 |
+| Group 2 | −1 | −1 | −1 | −1 |
+
+On-target hints now lead to a fix 10 of 25 times. **This missed the informal bar set beforehand (at least +3 in every batch).** It passes Amendment 2's written rule (above 0, and not rounding to 0). Going ahead is Albert's decision, knowing the benefit is small. The hints were written after looking at these same batches.
+
+### The run (`h2_practice`)
+
+6 new pairs × 8 rounds × 3 groups: group 1, group 2, net zero.
+- **Penalty:** 1 task ÷ 22.33 flags per batch (20, 24, 23) = **0.0448 per flag**.
+- **H1** is tested again as first planned: J, rounds 5–8, group 1 − group 2, exact paired sign-flip test, 6 pairs. It replaces neither the Dec 9 result nor its caveats; both are reported.
+- **H2** is practice, as in Amendment 2.
+- Group 2 does not share results with group 1, because its checks differ.

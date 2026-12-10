@@ -17,6 +17,8 @@ With --detach the laptop can close: the step keeps running on Modal. Logs go to
     python3 -m modal volume get uhr-results logs/<step> ./results_modal/
     python3 -m modal volume get uhr-results real ./results_modal/
 
+Live charts (optional, ask first): put EXPERIMENT_WANDB=1 before the command. See docs/wandb.md.
+
 Data: the BIRD files (with the private gold answers) live only in the private Volume
 `uhr-bird-data` (/sqlite_full.jsonl and /hf/database/...). Never in the repo or the image.
 """
@@ -34,6 +36,7 @@ REPO_LOCAL = Path(__file__).resolve().parents[1]
 REPO = "/repo"
 RESULTS = "/results"
 DATA = "/data"
+WANDB = os.environ.get("EXPERIMENT_WANDB") == "1"   # live charts; needs the Modal secret `uhr-wandb` (WANDB_API_KEY)
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
@@ -41,7 +44,12 @@ image = (
     .pip_install("pyyaml>=6")
     .run_commands("git config --global --add safe.directory /repo")  # so code_commit() can read the commit
     .env({"BIRD_DATA_DIR": DATA, "PYTHONUNBUFFERED": "1"})
-    .add_local_dir(
+)
+if WANDB:
+    # Set in the image too, so this file makes the same choice inside the container.
+    image = image.pip_install("wandb>=0.22").env({"EXPERIMENT_WANDB": "1", "WANDB_DIR": "/tmp"})
+image = (
+    image.add_local_dir(
         str(REPO_LOCAL), REPO,
         ignore=["data", "data/**", "results", "results/**", ".venv", ".venv/**", "**/__pycache__",
                 "**/__pycache__/**", "**/*.pyc", ".pytest_cache", ".pytest_cache/**", "results_modal",
@@ -64,7 +72,8 @@ def _tail(path: Path, n: int = 40) -> str:
 
 
 @app.function(image=image, volumes={DATA: data_volume, RESULTS: results_volume},
-              secrets=[modal.Secret.from_name("uhr-llm-key")], cpu=16, memory=32768, timeout=24 * 60 * 60)
+              secrets=[modal.Secret.from_name("uhr-llm-key")] + ([modal.Secret.from_name("uhr-wandb")] if WANDB else []),
+              cpu=16, memory=32768, timeout=24 * 60 * 60)
 def run_many(cmds: list[dict], step: str = "adhoc") -> dict:
     """Run each {"name", "argv"} as a subprocess in /repo, all in parallel, in this one container."""
     os.chdir(REPO)
@@ -147,11 +156,11 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
     if step == "hints":
         return "h2f_cal1-3", [{"name": "hints", "argv": [PY, "scripts/hint_test.py"]}]
     if step == "paired":
-        # H2 follow-up: one process per pair runs every arm in turn, so arms can reuse shared results.
-        return main_profile, [{"name": f"{main_profile}-p{pair:03d}",
+        # H2 follow-up: every arm and pair at once. Arms that share results wait for each other (src/loop/lineage.py).
+        return main_profile, [{"name": f"{main_profile}-{arm}-p{pair:03d}",
                                "argv": [PY, "scripts/stage6_run_experiment.py", "--profile", main_profile,
-                                        "--mode", "lineage", "--pair-index", str(pair)]}
-                              for pair in range(pairs)]
+                                        "--mode", "lineage", "--pair-index", str(pair), "--arms", arm]}
+                              for pair in range(pairs) for arm in (arms or _arm_names(main_profile))]
     if step == "analyze":
         # One process: H1 (routed vs independent) and H2 for every cost arm (each vs routed).
         argv = [PY, "scripts/stage7_analyze.py", "--profile", main_profile, "--tag", "main",
