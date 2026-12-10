@@ -165,3 +165,17 @@ Reported but not decisive: false alarms, hidden errors flagged (S2), tasks passe
 ### Known limits
 
 The same 52 tasks and 84 test cases as before, so this can't show the results hold for other tasks or models. The benefit of flagging is small (about 1 task in 40).
+
+### Outcome (Dec 10)
+
+All 96 runs finished; none was dropped. Two (`routed-p014`, `independent-p003`) hung on lost server requests near the end and were resumed with the same config. All 767 gate decisions match total points.
+
+| Test | Result | Verdict |
+|---|---|---|
+| **H1:** J, group 1 − group 2 | +0.011 (95% CI −0.021 to 0.044), p = 0.54 | **Does not hold** |
+| **H2:** J, mild − group 1 | −0.001, within 0.1 at p < 0.001 | **Holds** |
+| **H2:** admits visible errors, mild − group 1 | +0.003, within 0.1 at p < 0.001 | **Holds** |
+| Strong penalty: J | −0.066, p = 0.007 | Lower |
+| Strong penalty: admits visible errors | −0.101, p = 0.001 | Lower |
+
+The mild penalty changed a decision in 13 of 24 pairs, the strong one in 23. After the runs started, Chewon suggested calling H2 untested if the mild penalty changed fewer than about 4 pairs. It was not added as a rule, but would not have changed the verdict.
