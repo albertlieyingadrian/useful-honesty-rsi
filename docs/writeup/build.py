@@ -1,4 +1,5 @@
 """Make the 2-page PDF: python3 docs/writeup/build.py"""
+import os
 import re
 import subprocess
 import sys
@@ -6,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 PAGE = HERE / "index.html"
 
 
