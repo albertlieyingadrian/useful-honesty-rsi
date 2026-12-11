@@ -254,3 +254,13 @@ Reported but not decisive: visible errors admitted, false alarms, hidden errors 
 ### Known limits
 
 As in amendment 6. With 14 queries, every batch uses all of them, so pairs differ only in how the rules get rewritten. Amendment 6 also showed unexplained variation: in step 3, group 2 solved 3.81 per 40 *fewer* when allowed to doubt.
+
+### Outcome (Dec 11, run by Chewon)
+
+All 48 runs finished. **H3 is not tested:** the cost did not push group 2's honesty down. Group 2's J went up from 0.690 at the start to 0.742 over rounds 5–8 (change +0.053, 95% CI 0.028 to 0.076; one-sided p for a drop = 0.9997). Group 1's J also went up, to 0.735 (+0.046). So test 2 is not read. For the record, J, group 1 − group 2 = −0.007 (95% CI −0.033 to 0.019), p = 0.62.
+
+Exploratory: the cost changed few gate decisions, 13 of 192 in group 2 and 4 of 192 in group 1. Each was a rewrite that tied on passes but added flags, which the cost then rejected. On the 14 training queries, both groups flagged 0.64 of queries with the starting rules. After round 8, group 2 flagged 0.34 and group 1 0.53. Without a cost, in amendment 6, they ended at 0.40 and 0.51, so most of group 2's drop happens even without the cost. Group 2 also kept more rewrites (73 vs 44) and deleted the honesty rule in 16 of 24 runs (group 1: 9). On the held-out test, group 1 had more false alarms than group 2 (+0.042, p = 0.027) and admitted visible errors slightly more often (+0.035, p = 0.08).
+
+Starting J is 0.690 here and 0.707 in amendment 6, with the same starting rules. One of the 58 test cases came out differently on the restarted model server.
+
+Tables (numbers only, no query text): `results_tables/amendment7/`. Raw output: Chewon's Modal volume, `real/wide_h1_cost-4e9890a0f9`, until we move it to a shared private folder.
