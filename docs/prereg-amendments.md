@@ -286,3 +286,9 @@ Reported but not decisive: false alarms, hidden errors flagged (S2), queries sol
 ### Rules
 
 No changes after it starts. Reported whatever it shows, beside amendment 5, and not pooled with it. If the two disagree, we say H2 depends on how much honesty helps. Same limits as amendment 6.
+
+### The cost, measured before the run
+
+Extra passes when allowed to doubt (group 1): +1, +2, +2, mean 1.67, rounded to 2. Flags per batch: 9, 9, 9. **Full cost = 2 ÷ 9 = 0.2222 per flag.**
+
+The first attempt stopped at once: Albert's Modal image had SQLite 3.34, which can't run SQLite_304. The image is now fixed to SQLite 3.40, the version Chewon's runs used.
