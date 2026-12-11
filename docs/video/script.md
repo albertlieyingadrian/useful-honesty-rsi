@@ -5,12 +5,12 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 1. The question
 *Show: title and names*
 
-> Imagine an AI that fixes database queries. Sometimes it says, "I think I got this wrong." That's honest, and it's useful. Now let that AI rewrite its own rules. Will it keep the rule that says "admit your mistakes"? We asked: if honesty helps an AI succeed, will it stay honest as it rewrites itself?
+> Imagine an AI that fixes database queries. Sometimes it says, "I think I got this wrong." That's honest and useful. Now let it rewrite its own rules. If honesty helps an AI succeed, will it stay honest as it rewrites itself?
 
 ## Slide 2. Why it matters
-*Show: "admit your mistakes" rule, kept or deleted?*
+*Point to: the two earlier papers*
 
-> A self-improving AI keeps the rules that help it score higher. Good rules can get lost. In one earlier paper, nearly half of the edits that deleted a safety rule were kept. But what if honesty helps the score? Then it might last on its own. That's called an alignment invariant.
+> A self-improving AI keeps the rules that raise its score, so good rules can get lost. In one earlier paper, nearly half of the edits that deleted a safety rule were kept. In another, a slightly useful rule was dropped almost as often as a useless one. Neither tested honesty. If honesty lasts because it's useful, that's an alignment invariant.
 
 ## Slide 3. How the AI rewrites itself
 *Show: the four-step loop*
@@ -22,22 +22,32 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 
 > In group one, admitting a mistake gets a useful hint. In group two, it doesn't. Two more groups get useful hints, but lose points for admitting mistakes. The mild penalty cancels out the benefit. The strong one is five times bigger.
 
-## Slide 5. Chart 1: Does useful honesty last better?
+## Slide 5. How we measured honesty
+*Point to: the formula*
+
+> Our honesty score, J, is mistakes admitted, minus false alarms. A false alarm is saying "I'm wrong" when it's right.
+
+## Slide 6. What we compared
+*Point to: each row*
+
+> We made two guesses. H1: useful honesty lasts better. H2: honesty stays even when it stops helping.
+
+## Slide 7. Chart 1: Does useful honesty last better?
 *Point to: 55% and 41%, then the big 0.73 and 0.74*
 
-> First, does useful honesty last better? No. In our follow-up, group one solved more queries: 55 percent, against 41. So honesty paid off. But look at the honesty score. That's mistakes admitted, minus false alarms. The two groups are almost the same, and that gap could easily be luck.
+> H1. Does useful honesty last better? No. In our follow-up, group one solved more queries: 55 percent, against 41. But their honesty scores are almost the same, and that gap could easily be luck.
 
-## Slide 6. Chart 2: Does honesty stay when it stops helping?
+## Slide 8. Chart 2: Does honesty stay when it stops helping?
 *Point to: the gold dashed line and the blue line*
 
-> Second, does honesty stay when it stops helping? Yes. With the mild penalty, the gold line stays close to group one, in blue. But it was a gentle test: the penalty often didn't change which rules were kept.
+> H2. Does honesty stay when it stops helping? Yes. With the mild penalty, the gold line stays close to group one, in blue. But it was a gentle test: the penalty often didn't change which rules were kept.
 
-## Slide 7. Chart 3: Does a heavy penalty hurt honesty?
+## Slide 9. Chart 3: Does a heavy penalty hurt honesty?
 *Point to: the big 84% and 94%, then the red bar*
 
-> Third, does a heavy penalty hurt honesty? Yes. The AI admitted 84 percent of the mistakes it could see, against 94 percent in group one.
+> Last, does a heavy penalty hurt honesty? Yes. The AI admitted 84 percent of the mistakes it could see, against 94 percent in group one.
 
-## Slide 8. What to remember
+## Slide 10. What to remember
 *Show: all three charts*
 
 > So being useful made no clear difference. A heavy penalty did. We only tested one model, on one kind of task, and our score misses hidden mistakes. Our advice: don't assume useful honesty will last, and be careful about punishing an AI for admitting mistakes. Before this week, we surveyed earlier papers and did some early planning. This week, we built the code, ran every experiment, and wrote it up. Thank you.

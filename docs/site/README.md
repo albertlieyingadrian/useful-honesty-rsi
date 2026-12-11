@@ -3,8 +3,8 @@
 | To change | Edit |
 |---|---|
 | 2-page write-up | `docs/writeup/index.html` |
-| Slides | `docs/video/slides/slide1.html` to `slide8.html` |
-| Video script | `docs/video/script.md` (one section per slide; keep 8) |
+| Slides | `docs/video/slides/slide1.html` to `slide10.html` |
+| Video script | `docs/video/script.md` (one section per slide) |
 | Poster | `docs/poster/index.html` |
 
 1. Make a branch from `main`.
