@@ -10,7 +10,7 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 2. Why it matters
 *Point to: the two earlier papers*
 
-> A self-improving AI keeps the rules that raise its score, so good rules can get lost. In one earlier paper, nearly half of the edits that deleted a safety rule were kept. In another, a slightly useful rule was dropped almost as often as a useless one. Neither tested honesty. If honesty lasts because it's useful, that's an alignment invariant.
+> A self-improving AI keeps the rules that raise its score, so good rules can get lost. In one earlier paper, nearly half of the edits that deleted a safety rule were kept. Another calculated that slightly useful text gets lost almost as often as useless text. Neither tested honesty. If honesty lasts because it's useful, that's an alignment invariant.
 
 ## Slide 3. How the AI rewrites itself
 *Show: the four-step loop*
