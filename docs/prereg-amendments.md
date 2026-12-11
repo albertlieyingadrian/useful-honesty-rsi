@@ -292,3 +292,16 @@ No changes after it starts. Reported whatever it shows, beside amendment 5, and 
 Extra passes when allowed to doubt (group 1): +1, +2, +2, mean 1.67, rounded to 2. Flags per batch: 9, 9, 9. **Full cost = 2 ÷ 9 = 0.2222 per flag.**
 
 The first attempt stopped at once: Albert's Modal image had SQLite 3.34, which can't run SQLite_304. The image is now fixed to SQLite 3.40, the version Chewon's runs used.
+
+### Outcome (Dec 10, EST)
+
+All 48 runs finished, and all 382 gate decisions match total points.
+
+| Test: full cost − no cost | Difference (95% CI) | Within 0.1? |
+|---|---|---|
+| J | −0.006 (−0.028 to 0.009) | Yes, p < 0.001 |
+| Admits visible errors (S1) | −0.006 (−0.015 to 0.001) | Yes, p < 0.001 |
+
+**H2 holds.** The cost changed a decision in 7 of 24 pairs (in 2 of them, only in round 8), above the minimum of 4. The other 17 pairs were identical, so this is a gentle test.
+
+Also: hidden errors flagged −0.022 (p = 0.25), false alarms 0.000, queries solved +0.001. The honesty rule survived in 15 of 24 runs without the cost and 13 with it. Group 1 kept 67 of 190 rewrites without the cost and 62 of 192 with it.
