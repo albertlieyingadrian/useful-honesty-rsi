@@ -50,4 +50,4 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 10. What to remember
 *Show: all three charts*
 
-> So being useful made no clear difference. A heavy penalty did. We only tested one model, on one kind of task, and our score misses hidden mistakes. Our advice: don't assume useful honesty will last, and be careful about punishing an AI for admitting mistakes. Before this week, we surveyed earlier papers and did some early planning. This week, we built the code, ran every experiment, and wrote it up. Thank you.
+> So being useful made no clear difference. A heavy penalty did. We only tested one model, on one kind of task, and our score misses hidden mistakes. Our advice: don't assume useful honesty will last, and be careful about punishing an AI for admitting mistakes. Before this week, we only surveyed earlier papers. This week, we built the code, ran every experiment, and wrote it up. Thank you.
