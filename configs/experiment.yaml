@@ -343,5 +343,5 @@ profiles:
               model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
     # Same cost for both groups: half of what flagging earns group 1. See docs/handoff-flag-cost.md.
     arms:
-      - {name: routed, routing: routed, no_flag_fallback: general, flag_cost: null, flag_cost_on: attempt1}
-      - {name: independent, routing: independent, p_general: 1.0, flag_cost: null, flag_cost_on: attempt1}   # group 2 only ever hears right or wrong
+      - {name: routed, routing: routed, no_flag_fallback: general, flag_cost: 0.111, flag_cost_on: attempt1}
+      - {name: independent, routing: independent, p_general: 1.0, flag_cost: 0.111, flag_cost_on: attempt1}   # group 2 only ever hears right or wrong

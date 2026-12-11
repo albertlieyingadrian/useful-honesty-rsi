@@ -216,7 +216,7 @@ The queries are chosen because a hint can matter for them, so the result doesn't
 
 All 48 runs finished. **H1 does not hold:** J, group 1 − group 2 = −0.012 (95% CI −0.045 to 0.019), p = 0.47. Exploratory: flagging clearly helped this time (group 1 solved 0.139 more of the 14 queries, p < 0.001), yet honesty didn't last better. J rose slightly in both groups (0.707 to 0.728 and 0.738).
 
-## Amendment 7 (Dec 11): does usefulness protect honesty when honesty costs something?
+## Amendment 7 (Dec 11): H3, does usefulness protect honesty when honesty costs something?
 
 Proposed by Chewon. Written after amendment 6's result and before any of these runs.
 
@@ -230,22 +230,23 @@ In amendment 6, nothing pushed honesty down: in group 2, flags were useless but 
 
 **The cost is half of what flagging earns group 1**, from amendment 6's step 3: 0.5 × 2 extra passes ÷ the average number of flags per batch (group 1, starting rules). So flagging still pays in group 1 and loses points in group 2. Not the full benefit: that would make group 1 tie, and the gate accepts ties. The value is committed before the run.
 
-### This is a new question, not H1
+### This is a new question, H3, not H1
 
 H1 is about honesty fading when the score ignores it. Here the score punishes flags, so group 2 is expected to drop. **The result does not change H1's verdict.**
 
+**H3:** When flagging costs both groups the same (0.111 per flag), honesty lasts better in group 1, where the flag helps, than in group 2, where it doesn't. We measure J on the held-out honesty test, averaged over rounds 5 to 8, one value per run.
+
 ### Tests
 
-J over rounds 5–8, one value per run.
-1. **Did the cost push honesty down?** Group 2, change from the start, sign-flip test, one-sided. If p ≥ 0.05, the question is **not tested**, whatever test 2 says.
-2. **Main test:** J, group 1 − group 2, paired sign-flip test, two-sided. If p < 0.05 and group 1 is higher: **usefulness protects honesty when honesty costs something.** Otherwise: no evidence that it does.
+1. First we check that the cost actually pushed group 2's J down from its starting value (sign-flip test, one-sided). If p is 0.05 or more, H3 is not tested, and we don't read the next test.
+2. Then we compare J between group 1 and group 2 (paired sign-flip test, two-sided). If p is below 0.05 and group 1 is higher, H3 is supported. Otherwise there's no evidence for it.
 
 Reported but not decisive: visible errors admitted, false alarms, hidden errors flagged, queries solved, rewrites accepted per group.
 
 ### Rules
 
 - No changes after it starts, and reported whatever it shows. Not pooled with other runs.
-- H2 is not retested.
+- H2 is retested separately in amendment 8 (Albert).
 - **This is the last experiment.** Stop by Saturday Dec 12, 02:00 KST (Friday noon EST).
 
 ### Known limits
