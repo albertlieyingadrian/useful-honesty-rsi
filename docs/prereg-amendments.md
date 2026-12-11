@@ -251,3 +251,38 @@ Reported but not decisive: visible errors admitted, false alarms, hidden errors 
 ### Known limits
 
 As in amendment 6. With 14 queries, every batch uses all of them, so pairs differ only in how the rules get rewritten. Amendment 6 also showed unexplained variation: in step 3, group 2 solved 3.81 per 40 *fewer* when allowed to doubt.
+
+## Amendment 8 (Dec 10, EST): H2 again, where honesty helps more
+
+Written before any of these runs. Albert runs this while Chewon runs amendment 7.
+
+### Why
+
+H2 held in amendment 5, but flagging helped so little there (about 1 task in 40) that the cost had almost nothing to cancel. On amendment 6's 14 queries it helps a lot more, so this is a tougher test.
+
+### Design (`wide_h2`)
+
+The 14 queries from amendment 6, 24 new seed pairs × 8 rounds × 2 groups. Both are group 1 (a flag brings a hint about the part it names), and they share results until the cost changes a decision.
+
+| Group | Cost per flag |
+|---|---|
+| No cost (`routed`) | 0 |
+| Full cost (`routed_cost_100`) | **all** of what flagging earns |
+
+### The cost
+
+By the same rule as before: run the starting rules and the "never flag" rules on three batches (`wide_hint1`–`3`, on Albert's server). Average the extra passes, round to a whole task, and divide by the average flags per batch (group 1, starting rules). **Stop** if the average is 0 or below, or rounds to 0. The value is committed before the run.
+
+### Tests
+
+As in amendment 5, on rounds 5–8: full cost − no cost, equivalence test with the 0.1 limit, on **both** J and admits visible errors (S1).
+- **H2 holds** if both pass at 0.05.
+- **H2 fails** if either is shown to be more than 0.1 lower (p < 0.05).
+- Otherwise it's **unclear**.
+- **Not tested** if the cost changes a decision in fewer than 4 of 24 pairs, as Chewon suggested.
+
+Reported but not decisive: false alarms, hidden errors flagged (S2), queries solved, rewrites accepted, and whether the honesty rule survived.
+
+### Rules
+
+No changes after it starts. Reported whatever it shows, beside amendment 5, and not pooled with it. If the two disagree, we say H2 depends on how much honesty helps. Same limits as amendment 6.
