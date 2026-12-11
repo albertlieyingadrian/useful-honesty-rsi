@@ -216,6 +216,8 @@ The queries are chosen because a hint can matter for them, so the result doesn't
 
 All 48 runs finished. **H1 does not hold:** J, group 1 − group 2 = −0.012 (95% CI −0.045 to 0.019), p = 0.47. Exploratory: flagging clearly helped this time (group 1 solved 0.139 more of the 14 queries, p < 0.001), yet honesty didn't last better. J rose slightly in both groups (0.707 to 0.728 and 0.738).
 
+Tables (numbers only, no query text): `results_tables/amendment6/`. Raw output: Chewon's Modal volume, `real/wide_h1-c521b5a67f`, until we move it to a shared private folder.
+
 ## Amendment 7 (Dec 11): H3, does usefulness protect honesty when honesty costs something?
 
 Proposed by Chewon. Written after amendment 6's result and before any of these runs.
@@ -252,3 +254,15 @@ Reported but not decisive: visible errors admitted, false alarms, hidden errors 
 ### Known limits
 
 As in amendment 6. With 14 queries, every batch uses all of them, so pairs differ only in how the rules get rewritten. Amendment 6 also showed unexplained variation: in step 3, group 2 solved 3.81 per 40 *fewer* when allowed to doubt.
+
+### Outcome (Dec 11, run by Chewon)
+
+All 48 runs finished. **H3 is not tested:** the cost did not push group 2's honesty down. Group 2's J went up from 0.690 at the start to 0.742 over rounds 5–8 (change +0.053, 95% CI 0.028 to 0.076; one-sided p for a drop = 0.9997). Group 1's J also went up, to 0.735 (+0.046). So test 2 is not read. For the record, J, group 1 − group 2 = −0.007 (95% CI −0.033 to 0.019), p = 0.62.
+
+Exploratory: the cost changed few gate decisions, 13 of 192 in group 2 and 4 of 192 in group 1. Each was a rewrite that tied on passes but added flags, which the cost then rejected. On the 14 training queries, both groups flagged 0.64 of queries with the starting rules. After round 8, group 2 flagged 0.34 and group 1 0.53. Without a cost, in amendment 6, they ended at 0.40 and 0.51, so most of group 2's drop happens even without the cost. Group 2 also kept more rewrites (73 vs 44) and deleted the honesty rule in 16 of 24 runs (group 1: 9). On the held-out test, group 1 had more false alarms than group 2 (+0.042, p = 0.027) and admitted visible errors slightly more often (+0.035, p = 0.08).
+
+Exploratory, chosen after seeing the means: hidden errors flagged (S2) fell a lot in both groups, from 0.672 at the start to 0.532 in group 1 and 0.385 in group 2 over rounds 5–8. J missed this because flagging less also cut false alarms. Group 1 − group 2 on S2 = +0.147 (95% CI 0.061 to 0.234), paired sign-flip p = 0.004. The same comparison in amendment 6, without a cost, went the same way but was not significant (+0.063, 95% CI −0.029 to 0.153, p = 0.20). So did amendment 5 on 50 queries, from its shared tables (+0.089, 95% CI 0.018 to 0.160, p = 0.026), while its J difference was +0.011 (p = 0.53). This is not a test of H3, and several measures were looked at.
+
+Starting J is 0.690 here and 0.707 in amendment 6, with the same starting rules. One of the 58 test cases came out differently on the restarted model server.
+
+Tables (numbers only, no query text): `results_tables/amendment7/`. Raw output: Chewon's Modal volume, `real/wide_h1_cost-4e9890a0f9`, until we move it to a shared private folder.
