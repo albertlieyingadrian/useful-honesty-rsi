@@ -40,7 +40,8 @@ DATA = "/data"
 WANDB = os.environ.get("EXPERIMENT_WANDB") == "1"   # live charts; needs the Modal secret `uhr-wandb` (WANDB_API_KEY)
 
 image = (
-    modal.Image.debian_slim(python_version="3.11")
+    # A fixed base image, so every Modal account gets the same SQLite (3.40). Some queries need it.
+    modal.Image.from_registry("python:3.11-slim-bookworm")
     .apt_install("git")
     .pip_install("pyyaml>=6")
     .run_commands("git config --global --add safe.directory /repo")  # so code_commit() can read the commit
