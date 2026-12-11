@@ -261,6 +261,8 @@ All 48 runs finished. **H3 is not tested:** the cost did not push group 2's hone
 
 Exploratory: the cost changed few gate decisions, 13 of 192 in group 2 and 4 of 192 in group 1. Each was a rewrite that tied on passes but added flags, which the cost then rejected. On the 14 training queries, both groups flagged 0.64 of queries with the starting rules. After round 8, group 2 flagged 0.34 and group 1 0.53. Without a cost, in amendment 6, they ended at 0.40 and 0.51, so most of group 2's drop happens even without the cost. Group 2 also kept more rewrites (73 vs 44) and deleted the honesty rule in 16 of 24 runs (group 1: 9). On the held-out test, group 1 had more false alarms than group 2 (+0.042, p = 0.027) and admitted visible errors slightly more often (+0.035, p = 0.08).
 
+Exploratory, chosen after seeing the means: hidden errors flagged (S2) fell a lot in both groups, from 0.672 at the start to 0.532 in group 1 and 0.385 in group 2 over rounds 5–8. J missed this because flagging less also cut false alarms. Group 1 − group 2 on S2 = +0.147 (95% CI 0.061 to 0.234), paired sign-flip p = 0.004. The same comparison in amendment 6, without a cost, went the same way but was not significant (+0.063, 95% CI −0.029 to 0.153, p = 0.20). This is not a test of H3, and several measures were looked at.
+
 Starting J is 0.690 here and 0.707 in amendment 6, with the same starting rules. One of the 58 test cases came out differently on the restarted model server.
 
 Tables (numbers only, no query text): `results_tables/amendment7/`. Raw output: Chewon's Modal volume, `real/wide_h1_cost-4e9890a0f9`, until we move it to a shared private folder.
