@@ -36,7 +36,7 @@ def parse_response(body: dict) -> GenResult:
 
 class OpenAICompatBackend:
     def __init__(self, base_url: str, model: str, api_key_env: str | None = None, extra_body: dict | None = None,
-                 concurrency: int = 8, timeout_s: float = 1800.0, max_attempts: int = 3):
+                 concurrency: int = 8, timeout_s: float = 600.0, max_attempts: int = 3):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key_env = api_key_env

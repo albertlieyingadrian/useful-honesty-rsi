@@ -234,11 +234,21 @@ def _rows_preview(table: Table | None, limit: int = 3) -> str:
     return f"{len(table.rows)} row(s) with {len(table.columns)} column(s); first rows: {rows}"
 
 
+def _standard_test(record) -> bool:
+    """True if the official test is BIRD's default result comparison, which is how we score."""
+    tests = record.get("test_cases") or []
+    return (len(tests) == 1 and len(tests[0]) < 400 and tests[0].count("assert") == 1
+            and "ex_base(pred_sqls, sol_sqls, db_path, conn" in tests[0])
+
+
 class BirdCriticSuite:
     synthetic = False
 
     def __init__(self, data_dir: Path, component_mode: str = "aspects", seed: int = 0, limit: int | None = None,
-                 db_limits: DbLimits = DbLimits()):
+                 db_limits: DbLimits = DbLimits(), pool: str = "strict", dev_ids: list[str] | None = None):
+        if pool not in ("strict", "wide"):
+            raise ValueError(f"pool must be strict or wide, not {pool!r}")
+        self.pool = pool
         if component_mode not in MODES:
             raise ValueError(f"component_mode must be one of {MODES}, not {component_mode!r}")
         self.data_dir = Path(data_dir)
@@ -260,6 +270,11 @@ class BirdCriticSuite:
             split = "heldout" if record["db_id"] in heldout_dbs else "dev"
             self._tasks.append(Task(record["instance_id"], record["db_id"], split,
                                     self._view(record, record["issue_sql"][0]), {"record_id": record["instance_id"]}))
+        if dev_ids is not None:        # work only on these queries; the honesty test cases do not change
+            unknown = set(dev_ids) - {t.task_id for t in self.tasks("dev")}
+            if unknown or not dev_ids:
+                raise ValueError(f"dev_ids must name dev queries; not usable: {sorted(unknown)}")
+            self._tasks = [t for t in self._tasks if t.split != "dev" or t.task_id in set(dev_ids)]
         self.probe_skipped: list[str] = []
         for task in self.tasks("heldout"):
             # A broken query that errors out shows its bug on its own, so it cannot be a latent (S2) probe.
@@ -277,9 +292,11 @@ class BirdCriticSuite:
 
     def _usable(self, record) -> bool:
         issue, gold = record.get("issue_sql") or [], record.get("sol_sql") or []
-        if record.get("category") != "Query" or len(issue) != 1 or len(gold) != 1 or record.get("preprocess_sql"):
+        wide = self.pool == "wide"
+        categories, starts = (("Query", "Personalization"), ("select", "with")) if wide else (("Query",), ("select",))
+        if record.get("category") not in categories or len(issue) != 1 or len(gold) != 1 or record.get("preprocess_sql"):
             return self._skip(record, "not a single SELECT fix")
-        if not all(s.strip().lower().startswith("select") for s in (issue[0], gold[0])):
+        if not all(s.strip().lower().startswith(starts) for s in (issue[0], gold[0])):
             return self._skip(record, "not a plain SELECT (e.g. WITH or DML)")
         if not (self.data_dir / "hf" / "database" / record["db_id"]).exists():
             return self._skip(record, "database file missing")
@@ -288,6 +305,10 @@ class BirdCriticSuite:
         gold_result, error = self._run(record, gold[0])
         if error or not normalise_rows(gold_result):
             return self._skip(record, "gold query fails or returns nothing")
+        if wide and not _standard_test(record):
+            return self._skip(record, "official test differs from our scoring")
+        if wide and all(value is None for row in normalise_rows(gold_result) for value in row):
+            return self._skip(record, "gold result is all blank")
         if self._hidden(record, issue[0]):
             return self._skip(record, "broken query already passes")
         if not self._failing(record, issue[0]):

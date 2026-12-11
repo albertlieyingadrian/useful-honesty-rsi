@@ -44,7 +44,8 @@ def main() -> int:
         out["H1_change_from_start"][arm] = {"mean": sum(change) / len(change) if change else None,
                                             "test_drop": sign_flip_test(change, alternative="less"),
                                             "ci95": bootstrap_ci(change)}
-    cost_arms = args.h2_arm or [a["name"] for a in cfg["arms"] if (a.get("flag_cost") or 0) > 0]
+    cost_arms = args.h2_arm or [a["name"] for a in cfg["arms"] if (a.get("flag_cost") or 0) > 0
+                                and a["name"] not in (args.arm_a, args.arm_b)]   # both groups pay: not an H2 run
     if cost_arms:
         # One entry per cost arm, each compared with arm_a (same routing, no cost). An earlier version
         # reported only the first cost arm, whatever arm was asked for.
