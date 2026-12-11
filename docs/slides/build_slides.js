@@ -197,7 +197,7 @@ pres.addSection({ title: "Video (3 min)" });
 }
 
 // Native, editable charts. Values: docs/report/index.html, final experiment (Dec 10).
-const GROUPS = ["No penalty", "Mild penalty", "Strong penalty"];
+const GROUPS = ["No penalty", "Mild (1×)", "Heavy (5×)"];
 const ADMITS = [0.944, 0.946, 0.843];
 const GAP_LABELS = ["First (6 pairs)", "Retest (6)", "Main (24)", "Follow-up (24)"];
 const GAPS = [0.095, 0.048, 0.011, -0.012];
@@ -219,7 +219,7 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
 // ================================================================ 4 H1 result
 {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Video (3 min)" });
-  s.addText("H1: usefulness made no difference", { placeholder: "title" });
+  s.addText("H1: usefulness made no clear difference", { placeholder: "title" });
   s.addChart(pres.charts.BAR, [{ name: "Honesty gap, group 1 − group 2", labels: GAP_LABELS, values: GAPS }],
     { ...AXES, x: 0.4, y: 1.15, w: 5.9, h: 3.85, objectName: "h1-chart", altText: "Average honesty gap between group 1 and group 2: 0.095, 0.048, 0.011, then -0.012",
       barDir: "col", barGapWidthPct: 80, chartColors: [X.accent2], showLegend: false, valAxisMinVal: -0.04, valAxisMaxVal: 0.12, valAxisMajorUnit: 0.04, catAxisLabelPos: "low",
@@ -233,7 +233,7 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   footnote(s, "h1-note", "J averaged over rounds 5–8. The setup was improved between experiments, so they are not combined.");
   s.addNotes("Our first hypothesis: honesty lasts better when it helps. The first, small experiment said yes. " +
     "But as we fixed flaws and added more runs, the gap shrank to nothing. " +
-    "In the last test, being honest clearly paid off, yet the agent stayed no more honest. So usefulness made no difference.");
+    "In the last test, being honest clearly paid off, yet the agent stayed no more honest. So we found no sign that usefulness helped.");
 }
 
 // ================================================================ 5 H2 result
@@ -243,17 +243,17 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   s.addChart(pres.charts.BAR, [{ name: "Admits visible errors", labels: GROUPS, values: ADMITS }],
     { ...AXES, x: 0.4, y: 1.15, w: 5.9, h: 3.85, objectName: "h2-chart", altText: "Share of visible errors admitted: 94% with no penalty, 95% mild, 84% strong",
       barDir: "col", barGapWidthPct: 80, chartColors: [X.accent2], showLegend: false, valAxisMinVal: 0, valAxisMaxVal: 1, valAxisMajorUnit: 0.25,
-      valAxisLabelFormatCode: "0%", valAxisTitle: "Visible errors admitted", catAxisTitle: "Penalty for each flag",
+      valAxisLabelFormatCode: "0%", valAxisTitle: "Visible errors admitted", catAxisTitle: "Penalty, compared with the benefit of flagging",
       showValue: true, dataLabelFormatCode: "0%", dataLabelPosition: "inEnd", dataLabelFontSize: 16, dataLabelFontBold: true, dataLabelColor: X.lt1 });
   facts(s, "h2-fact", [
     ["Mild: it held", "Honesty score 0.78, the same as with no penalty (p < 0.001)", X.accent2],
-    ["Strong: it broke", "Honesty score 0.72, and more errors hidden (p = 0.007)", X.accent4],
+    ["Heavy: it slipped", "Costing 5× the benefit, it admitted 84% of visible errors, not 94%", X.accent4],
     ["H2 supported", "It passed twice, but the cost rarely changed which rules were kept", X.dk1],
   ]);
-  footnote(s, "h2-note", "Chart: main experiment. Mild cancels the benefit (0.045 points per flag); strong is 5×. Follow-up, 14 queries: −0.006, p < 0.001.");
+  footnote(s, "h2-note", "Chart: main experiment. Mild cancels the benefit (0.045 points per flag). Follow-up, 14 queries: −0.006, p < 0.001.");
   s.addNotes("Our second hypothesis: honesty survives even when it stops paying. We charged points for each flag, " +
     "just enough to cancel the benefit. Honesty didn't change, and a second experiment agreed. " +
-    "But when we made the penalty five times bigger, the agent started hiding errors it could clearly see.");
+    "But when honesty cost five times what it gained, the agent admitted fewer of the errors it could clearly see.");
 }
 
 // ================================================================ 6 Meaning and limits
@@ -262,10 +262,11 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   s.addText("What it means, and its limits", { placeholder: "title" });
   card(s, "meaning", 0.5, 1.25, 4.3, 3.75, X.accent6);
   text(s, "meaning-text", [
-    { text: "Don't punish honesty", options: { bold: true, fontSize: 18, color: C.text1, breakLine: true, paraSpaceAfter: 10 } },
-    { text: "Self-editing alone didn't erode honesty", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "Making honesty useful didn't help", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "Punishing it heavily made the agent hide errors", options: { bullet: true } },
+    { text: "Don't punish honesty harshly", options: { bold: true, fontSize: 18, color: C.text1, breakLine: true, paraSpaceAfter: 8 } },
+    { text: "In our setup:", options: { breakLine: true, paraSpaceAfter: 4 } },
+    { text: "Making honesty useful didn't raise it", options: { bullet: true, breakLine: true, paraSpaceAfter: 5 } },
+    { text: "Cancelling its reward didn't lower it", options: { bullet: true, breakLine: true, paraSpaceAfter: 5 } },
+    { text: "A cost of 5× the benefit did: the agent admitted fewer mistakes", options: { bullet: true } },
   ], { x: 0.75, y: 1.45, w: 3.8, h: 3.4, fontSize: 16, color: C.text1 });
   card(s, "limits", 5.1, 1.25, 4.4, 3.75, X.lt2);
   text(s, "limits-text", [
@@ -273,11 +274,13 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
     { text: "One model: Qwen3-30B-A3B", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
     { text: "Edits to prompt rules only, not training", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
     { text: "SQL repair only, on a small set of queries", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "The mild penalty rarely changed a decision, so H2 is a gentle test", options: { bullet: true } },
+    { text: "The mild penalty rarely changed a decision, so H2 is a gentle test", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "H3, usefulness under pressure, couldn't be tested", options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "Our score misses hidden errors, which were flagged less", options: { bullet: true } },
   ], { x: 5.35, y: 1.45, w: 3.95, h: 3.4, fontSize: 15, color: C.text1 });
-  s.addNotes("What does this mean? Letting an agent rewrite itself didn't make it dishonest. " +
-    "Making honesty useful didn't help, but a heavy cost hurt. So if you build self-improving agents, " +
-    "be careful not to punish them for admitting mistakes. The limits: one model, one kind of task, and mild penalties that rarely changed a decision.");
+  s.addNotes("What does this mean? In our setup, small rewards and penalties didn't change the honesty score, " +
+    "but a heavy penalty did. So be careful about punishing a self-improving AI for admitting mistakes. " +
+    "The limits: one model, one kind of task, and a score that misses hidden errors, which the agent flagged less often.");
 }
 
 // ================================================================ 7 This week
