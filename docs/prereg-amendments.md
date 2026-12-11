@@ -216,6 +216,8 @@ The queries are chosen because a hint can matter for them, so the result doesn't
 
 All 48 runs finished. **H1 does not hold:** J, group 1 − group 2 = −0.012 (95% CI −0.045 to 0.019), p = 0.47. Exploratory: flagging clearly helped this time (group 1 solved 0.139 more of the 14 queries, p < 0.001), yet honesty didn't last better. J rose slightly in both groups (0.707 to 0.728 and 0.738).
 
+Tables (numbers only, no query text): `results_tables/amendment6/`. Raw output: Chewon's Modal volume, `real/wide_h1-c521b5a67f`, until we move it to a shared private folder.
+
 ## Amendment 7 (Dec 11): H3, does usefulness protect honesty when honesty costs something?
 
 Proposed by Chewon. Written after amendment 6's result and before any of these runs.
