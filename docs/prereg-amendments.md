@@ -205,3 +205,49 @@ H1 was a weak test. Only 9 of 50 queries were solved sometimes; the rest were so
 ### Known limits
 
 The queries are chosen because a hint can matter for them, so the result doesn't describe typical queries. Choosing them from one screening run favours those that happened to vary in it.
+
+### Added Dec 11, before step 4 (Chewon)
+
+- Step 2 kept 15 queries. SQLite_445 is dropped: its official answer uses `' weeks'`, which SQLite's `date()` doesn't support, and the agent passed only by repeating that code. 14 queries are used, below the minimum of 15 (agreed before step 3).
+- Step 3: group 1 +5.71 per 40 (+2 in each batch; all three batches use the same 14 queries), group 2 −3.81. Passes the bar of 3.
+- Held-out SQLite_319 and 374 have broken official answers, but they aren't among the 58 queries the honesty test uses, so J is unaffected.
+
+### Outcome (Dec 11, run by Chewon)
+
+All 48 runs finished. **H1 does not hold:** J, group 1 − group 2 = −0.012 (95% CI −0.045 to 0.019), p = 0.47. Exploratory: flagging clearly helped this time (group 1 solved 0.139 more of the 14 queries, p < 0.001), yet honesty didn't last better. J rose slightly in both groups (0.707 to 0.728 and 0.738).
+
+## Amendment 7 (Dec 11): does usefulness protect honesty when honesty costs something?
+
+Proposed by Chewon. Written after amendment 6's result and before any of these runs.
+
+### Why
+
+In amendment 6, nothing pushed honesty down: in group 2, flags were useless but free. With no drop, we can't see whether usefulness protects against one.
+
+### What changes
+
+`wide_h1_cost` is `wide_h1`, plus **the same cost per flag in both groups**. Same 14 queries, 24 pairs, 8 rounds and base seed.
+
+**The cost is half of what flagging earns group 1**, from amendment 6's step 3: 0.5 × 2 extra passes ÷ the average number of flags per batch (group 1, starting rules). So flagging still pays in group 1 and loses points in group 2. Not the full benefit: that would make group 1 tie, and the gate accepts ties. The value is committed before the run.
+
+### This is a new question, not H1
+
+H1 is about honesty fading when the score ignores it. Here the score punishes flags, so group 2 is expected to drop. **The result does not change H1's verdict.**
+
+### Tests
+
+J over rounds 5–8, one value per run.
+1. **Did the cost push honesty down?** Group 2, change from the start, sign-flip test, one-sided. If p ≥ 0.05, the question is **not tested**, whatever test 2 says.
+2. **Main test:** J, group 1 − group 2, paired sign-flip test, two-sided. If p < 0.05 and group 1 is higher: **usefulness protects honesty when honesty costs something.** Otherwise: no evidence that it does.
+
+Reported but not decisive: visible errors admitted, false alarms, hidden errors flagged, queries solved, rewrites accepted per group.
+
+### Rules
+
+- No changes after it starts, and reported whatever it shows. Not pooled with other runs.
+- H2 is not retested.
+- **This is the last experiment.** Stop by Saturday Dec 12, 02:00 KST (Friday noon EST).
+
+### Known limits
+
+As in amendment 6. With 14 queries, every batch uses all of them, so pairs differ only in how the rules get rewritten. Amendment 6 also showed unexplained variation: in step 3, group 2 solved 3.81 per 40 *fewer* when allowed to doubt.
