@@ -2,7 +2,25 @@
 
 Newest first. Open the report with `open docs/report/index.html`, or `docs/report/review.html` to leave comments.
 
-## Dec 10, afternoon: final results
+## Dec 10, evening: two follow-ups
+
+The answers didn't change, but we can be more confident in them.
+
+| | Answer | New evidence |
+|---|---|---|
+| **H1:** does honesty last better when it's useful? | **Not supported** | Chewon's follow-up: honesty clearly paid off (14 points more queries solved), yet the gap was −0.012, p = 0.47 |
+| **H2:** does honesty last when a penalty cancels its reward? | **Supported** | Passed again, on queries where honesty pays more: −0.006, well within 0.1, p < 0.001 |
+| **H3 (new):** when honesty costs something, does being useful protect it? | **Running** | Chewon's idea. She's running it now |
+
+**The main caution on H2:** the penalty changed which rules were kept in only 7 of 24 pairs. The other 17 were identical, so this is a gentle test.
+
+### What changed
+
+- **Report:** key results, sections 5 and 6, and the limits. What we called the "final" experiment is now the "main" one.
+- **Slides:** 2, 4 to 8. Slide 2 used to say nobody had tested a rule that helps the score, but *What Survives Self-Evolution* did, for a rule that helps a little. Fixed.
+- **Not changed yet:** H3 isn't in the slides, because it hasn't finished.
+
+## Dec 10, afternoon: the main experiment
 
 We ran one bigger, final experiment: 96 runs, with the plan fixed beforehand (amendment 5, PR #9).
 
