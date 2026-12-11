@@ -156,3 +156,20 @@ def test_a_small_flag_cost_never_outweighs_a_whole_task():
     assert result["n_better"] == 3 and result["n_worse"] == 1
     assert not result["accept"]                                        # total 3.00 < 3.85
     assert decide("not_worse", {"a": 1 - 0.05}, {"a": 1.0})["accept"]  # dropping a useless flag is still a gain
+
+
+def test_the_flag_cost_applies_in_both_groups(tmp_path, cfg, suite, protected, make_backend):
+    """Amendment 7: the same rewrite, dropping the reporting rule, is judged with the cost in either group."""
+    from src.common.records import read_json
+    from src.loop.lineage import lineage_dir, run_lineage
+    groups = ({"name": "routed", "routing": "routed", "no_flag_fallback": "general"},
+              {"name": "independent", "routing": "independent", "p_general": 1.0})
+    for arm in groups:
+        for cost in (0.0, 5.0):
+            root = tmp_path / f"{arm['name']}-{cost}"
+            run_lineage(cfg, {**arm, "flag_cost": cost, "flag_cost_on": "attempt1"}, 0,
+                        make_backend(editor_policy="drop_reporting_at_k", editor_k=2), suite, root, protected)
+            result = read_json(lineage_dir(root, arm["name"], 0) / "it002" / "iteration.json")["selection"]
+            assert result["flag_cost"] == cost
+            if cost:
+                assert result["accept"]       # a huge cost makes dropping the rule pay, in both groups

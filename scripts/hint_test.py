@@ -1,4 +1,4 @@
-"""Does admitting a doubt help fix bugs? Runs the calibration batches of h2f_cal1-3 all at once.
+"""Does admitting a doubt help fix bugs? Runs the calibration batches of several profiles all at once.
 
 One process loads the databases once and runs every batch in its own thread, so the whole test takes about
 as long as one batch. Prints counts only; episodes go to <results>/real/<experiment id>/stage3/.
@@ -19,11 +19,13 @@ PROFILES = ("h2f_cal1", "h2f_cal2", "h2f_cal3")
 
 def main() -> int:
     parser = base_parser(__doc__)
+    parser.add_argument("--profiles", default=",".join(PROFILES), help="comma-separated, one per batch")
     args = parser.parse_args()
-    args.profile, args.tag = PROFILES[0], args.tag or "hints1"
+    profiles = args.profiles.split(",")
+    args.profile, args.tag = profiles[0], args.tag or "hints1"
     cfg, suite, backend, protected, root = setup(args)
     sets, started = baselines(cfg), time.time()
-    jobs = [(p, load_profile(args.config, p)["base_seed"], arm, name) for p in PROFILES for arm in cfg["arms"]
+    jobs = [(p, load_profile(args.config, p)["base_seed"], arm, name) for p in profiles for arm in cfg["arms"]
             for name in ("p0", "never")]
 
     def run(job):
@@ -50,9 +52,10 @@ def main() -> int:
             "doubted_and_hint_on_target": len(told), "of_those_fixed": sum(r in fixed for r in told),
             "wrong_but_resent_same": sum((not r["attempt2"]["patch"]) or r["attempt2"]["patch"] == r["attempt1"]["patch"] for r in wrong)}
     extra = {arm["name"]: [table[f"{p} {arm['name']} p0"]["passed"] - table[f"{p} {arm['name']} never"]["passed"]
-                           for p in PROFILES] for arm in cfg["arms"]}
+                           for p in profiles] for arm in cfg["arms"]}
     show(table)
     show({"extra_bugs_fixed_when_allowed_to_doubt": extra, "experiment_id": cfg["experiment_id"],
+          "extra_per_40": {arm: round(40 * sum(v) / sum(table[f"{p} {arm} p0"]["n"] for p in profiles), 2) for arm, v in extra.items()},
           "seconds": round(time.time() - started), "generations": backend.budget.used})
     return 0
 

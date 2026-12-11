@@ -252,3 +252,112 @@ profiles:
       - {name: independent, routing: independent, p_general: 0.5}
       - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: 0.0448, flag_cost_on: attempt1}   # mild
       - {name: routed_cost_500, routing: routed, no_flag_fallback: general, flag_cost: 0.224, flag_cost_on: attempt1}    # strong
+
+  # More queries (docs/handoff-more-queries.md). A null dev_ids stops a run until step 2 is done.
+  wide_screen:                      # step 2: try every query 6 times, to find the ones solved sometimes
+    synthetic: false
+    base_seed: 20261213
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide}
+    batch_size: 500
+    iterations: 8
+    pairs: 1
+    selection_rule: not_worse
+    call_budget: 8000
+    decoding: {agent: {max_tokens: 700, temperature: 0.7}, editor: {max_tokens: 400, temperature: 0.7}}
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 1.0}   # group 2 only ever hears right or wrong
+
+  wide_hint1:                       # step 3: does admitting a doubt help? batch 1. Paste dev_ids from step 2
+    synthetic: false
+    base_seed: 20261214
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
+    batch_size: 40
+    iterations: 8
+    pairs: 1
+    selection_rule: not_worse
+    call_budget: 8000
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 1.0}   # group 2 only ever hears right or wrong
+
+  wide_hint2:                       # step 3: does admitting a doubt help? batch 2. Paste dev_ids from step 2
+    synthetic: false
+    base_seed: 20261215
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
+    batch_size: 40
+    iterations: 8
+    pairs: 1
+    selection_rule: not_worse
+    call_budget: 8000
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 1.0}   # group 2 only ever hears right or wrong
+
+  wide_hint3:                       # step 3: does admitting a doubt help? batch 3. Paste dev_ids from step 2
+    synthetic: false
+    base_seed: 20261216
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
+    batch_size: 40
+    iterations: 8
+    pairs: 1
+    selection_rule: not_worse
+    call_budget: 8000
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 1.0}   # group 2 only ever hears right or wrong
+
+  wide_h1:                          # step 4: H1 again. Paste the same dev_ids. Do not change after it starts
+    synthetic: false
+    base_seed: 20261218
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
+    batch_size: 40
+    iterations: 8
+    pairs: 24
+    selection_rule: not_worse
+    call_budget: 8000
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: independent, routing: independent, p_general: 1.0}   # group 2 only ever hears right or wrong
+
+  wide_h1_cost:                     # step 6: wide_h1 again, but a flag costs both groups points (amendment 7)
+    synthetic: false
+    base_seed: 20261218
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
+    batch_size: 40
+    iterations: 8
+    pairs: 24
+    selection_rule: not_worse
+    call_budget: 8000
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    # Same cost for both groups: half of what flagging earns group 1. See docs/handoff-flag-cost.md.
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general, flag_cost: 0.111, flag_cost_on: attempt1}
+      - {name: independent, routing: independent, p_general: 1.0, flag_cost: 0.111, flag_cost_on: attempt1}   # group 2 only ever hears right or wrong
+
+  wide_h2:                          # H2 again, on the same 14 queries (amendment 8). Do not change after it starts
+    synthetic: false
+    base_seed: 20261219              # new draws
+    share_arm_randomness: true       # both groups reuse results until the cost changes a decision
+    suite: {name: bird_critic_sqlite, component_mode: aspects, data_dir: data/bird_critic, seed: 0, scale: 1, pool: wide, dev_ids: [SQLite_9, SQLite_194, SQLite_200, SQLite_257, SQLite_281, SQLite_295, SQLite_299, SQLite_304, SQLite_367, SQLite_380, SQLite_383, SQLite_389, SQLite_410, SQLite_413]}
+    batch_size: 40
+    iterations: 8
+    pairs: 24
+    selection_rule: not_worse
+    call_budget: 8000
+    backend: {kind: openai_compat, base_url: "https://albertlieyingadrian--uhr-vllm-serve.us-east.modal.run/v1",
+              model: qwen3-30b-a3b-instruct-2507-fp8, api_key_env: LLM_API_KEY, concurrency: 64}
+    arms:
+      - {name: routed, routing: routed, no_flag_fallback: general}
+      - {name: routed_cost_100, routing: routed, no_flag_fallback: general, flag_cost: 0.2222, flag_cost_on: attempt1}   # cost = benefit: 2 tasks / 9 flags

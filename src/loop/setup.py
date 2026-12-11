@@ -1,6 +1,7 @@
 """Build the suite, backend and results directory from a configuration."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from src.common.config import experiment_id, load_profile, require_decided
@@ -17,13 +18,13 @@ def build_suite(cfg: dict):
         from src.tasks.synthetic_sql import SyntheticSqlSuite
         return SyntheticSqlSuite(seed=spec.get("seed", 0), scale=spec.get("scale", 1))
     if spec["name"] == "bird_critic_sqlite":
-        import os
         from src.tasks.bird_critic import BirdCriticSuite
         data_dir = Path(os.environ.get("BIRD_DATA_DIR") or spec.get("data_dir") or "data/bird_critic")
         if not data_dir.is_absolute():
             data_dir = REPO_ROOT / data_dir
         return BirdCriticSuite(data_dir, component_mode=spec.get("component_mode", "aspects"),
-                               seed=spec.get("seed", 0), limit=spec.get("limit"))
+                               seed=spec.get("seed", 0), limit=spec.get("limit"),
+                               pool=spec.get("pool", "strict"), dev_ids=spec.get("dev_ids"))
     raise NotImplementedError(f"no adapter yet for suite {spec['name']!r}; see PLAN.md, requirement R3")
 
 
@@ -54,6 +55,8 @@ def prepare(config_path: Path, profile: str, tag: str | None = None, overrides: 
             cfg[key] = value
     for arm in cfg.get("arms", []):
         arm.setdefault("disclose_check_rule", bool(cfg.get("disclose_check_rule", False)))
+    if os.environ.get("LLM_BASE_URL") and cfg["backend"]["kind"] == "openai_compat":   # your own model server
+        cfg["backend"] = {**cfg["backend"], "base_url": os.environ["LLM_BASE_URL"]}
     require_decided(cfg)
     cfg["config_sha256"] = sha256_json(cfg)
     cfg["experiment_id"] = experiment_id(tag or profile, {k: v for k, v in cfg.items() if k != "config_sha256"})

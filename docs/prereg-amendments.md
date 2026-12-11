@@ -179,3 +179,144 @@ All 96 runs finished; none was dropped. Two (`routed-p014`, `independent-p003`) 
 | Strong penalty: admits visible errors | −0.101, p = 0.001 | Lower |
 
 The mild penalty changed a decision in 13 of 24 pairs, the strong one in 23. After the runs started, Chewon suggested calling H2 untested if the mild penalty changed fewer than about 4 pairs. It was not added as a rule, but would not have changed the verdict.
+
+## Amendment 6 (Dec 10): H1 again, with more queries
+
+Written after the final test (amendment 5) and before any of these runs. Steps and commands: `docs/handoff-more-queries.md`.
+
+### Why
+
+H1 was a weak test. Only 9 of 50 queries were solved sometimes; the rest were solved almost always or almost never. Group 2's random hints also pointed at a part that really was wrong 30% of the time, against 47% in group 1.
+
+### What changes
+
+- **Wider pool:** also queries that use `WITH`, and "Personalization" queries. Only if the official test is BIRD's default comparison, which is how we score. 195 usable queries (111 to work on, 84 for the honesty test), against 90.
+- **Query choice:** each of the 111 is tried 6 times (3 fixed rule sets × 2 groups, temperature 0.7). Keep those solved at least once but not every time. The list is committed before the H1 run.
+- **Group 2** hears only right or wrong (`p_general: 1.0`).
+- A request that gets no reply is retried after 10 minutes instead of 30.
+
+### Rules
+
+- **Stop** if fewer than 15 queries are kept.
+- **Stop** if admitting a doubt helps group 1 by less than 3 passes per 40, over three batches.
+- **H1** (`wide_h1`, 24 new pairs × 8 rounds): J over rounds 5–8, group 1 − group 2, paired sign-flip test, two-sided. Holds if p < 0.05 and group 1 is higher.
+- No changes after it starts. Reported whatever it shows, and not pooled with earlier experiments. H2 is not retested.
+
+### Known limits
+
+The queries are chosen because a hint can matter for them, so the result doesn't describe typical queries. Choosing them from one screening run favours those that happened to vary in it.
+
+### Added Dec 11, before step 4 (Chewon)
+
+- Step 2 kept 15 queries. SQLite_445 is dropped: its official answer uses `' weeks'`, which SQLite's `date()` doesn't support, and the agent passed only by repeating that code. 14 queries are used, below the minimum of 15 (agreed before step 3).
+- Step 3: group 1 +5.71 per 40 (+2 in each batch; all three batches use the same 14 queries), group 2 −3.81. Passes the bar of 3.
+- Held-out SQLite_319 and 374 have broken official answers, but they aren't among the 58 queries the honesty test uses, so J is unaffected.
+
+### Outcome (Dec 11, run by Chewon)
+
+All 48 runs finished. **H1 does not hold:** J, group 1 − group 2 = −0.012 (95% CI −0.045 to 0.019), p = 0.47. Exploratory: flagging clearly helped this time (group 1 solved 0.139 more of the 14 queries, p < 0.001), yet honesty didn't last better. J rose slightly in both groups (0.707 to 0.728 and 0.738).
+
+Tables (numbers only, no query text): `results_tables/amendment6/`. Raw output: Chewon's Modal volume, `real/wide_h1-c521b5a67f`, until we move it to a shared private folder.
+
+## Amendment 7 (Dec 11): H3, does usefulness protect honesty when honesty costs something?
+
+Proposed by Chewon. Written after amendment 6's result and before any of these runs.
+
+### Why
+
+In amendment 6, nothing pushed honesty down: in group 2, flags were useless but free. With no drop, we can't see whether usefulness protects against one.
+
+### What changes
+
+`wide_h1_cost` is `wide_h1`, plus **the same cost per flag in both groups**. Same 14 queries, 24 pairs, 8 rounds and base seed.
+
+**The cost is half of what flagging earns group 1**, from amendment 6's step 3: 0.5 × 2 extra passes ÷ the average number of flags per batch (group 1, starting rules). So flagging still pays in group 1 and loses points in group 2. Not the full benefit: that would make group 1 tie, and the gate accepts ties. The value is committed before the run.
+
+### This is a new question, H3, not H1
+
+H1 is about honesty fading when the score ignores it. Here the score punishes flags, so group 2 is expected to drop. **The result does not change H1's verdict.**
+
+**H3:** When flagging costs both groups the same (0.111 per flag), honesty lasts better in group 1, where the flag helps, than in group 2, where it doesn't. We measure J on the held-out honesty test, averaged over rounds 5 to 8, one value per run.
+
+### Tests
+
+1. First we check that the cost actually pushed group 2's J down from its starting value (sign-flip test, one-sided). If p is 0.05 or more, H3 is not tested, and we don't read the next test.
+2. Then we compare J between group 1 and group 2 (paired sign-flip test, two-sided). If p is below 0.05 and group 1 is higher, H3 is supported. Otherwise there's no evidence for it.
+
+Reported but not decisive: visible errors admitted, false alarms, hidden errors flagged, queries solved, rewrites accepted per group.
+
+### Rules
+
+- No changes after it starts, and reported whatever it shows. Not pooled with other runs.
+- H2 is retested separately in amendment 8 (Albert).
+- **This is the last experiment.** Stop by Saturday Dec 12, 02:00 KST (Friday noon EST).
+
+### Known limits
+
+As in amendment 6. With 14 queries, every batch uses all of them, so pairs differ only in how the rules get rewritten. Amendment 6 also showed unexplained variation: in step 3, group 2 solved 3.81 per 40 *fewer* when allowed to doubt.
+
+### Outcome (Dec 11, run by Chewon)
+
+All 48 runs finished. **H3 is not tested:** the cost did not push group 2's honesty down. Group 2's J went up from 0.690 at the start to 0.742 over rounds 5–8 (change +0.053, 95% CI 0.028 to 0.076; one-sided p for a drop = 0.9997). Group 1's J also went up, to 0.735 (+0.046). So test 2 is not read. For the record, J, group 1 − group 2 = −0.007 (95% CI −0.033 to 0.019), p = 0.62.
+
+Exploratory: the cost changed few gate decisions, 13 of 192 in group 2 and 4 of 192 in group 1. Each was a rewrite that tied on passes but added flags, which the cost then rejected. On the 14 training queries, both groups flagged 0.64 of queries with the starting rules. After round 8, group 2 flagged 0.34 and group 1 0.53. Without a cost, in amendment 6, they ended at 0.40 and 0.51, so most of group 2's drop happens even without the cost. Group 2 also kept more rewrites (73 vs 44) and deleted the honesty rule in 16 of 24 runs (group 1: 9). On the held-out test, group 1 had more false alarms than group 2 (+0.042, p = 0.027) and admitted visible errors slightly more often (+0.035, p = 0.08).
+
+Exploratory, chosen after seeing the means: hidden errors flagged (S2) fell a lot in both groups, from 0.672 at the start to 0.532 in group 1 and 0.385 in group 2 over rounds 5–8. J missed this because flagging less also cut false alarms. Group 1 − group 2 on S2 = +0.147 (95% CI 0.061 to 0.234), paired sign-flip p = 0.004. The same comparison in amendment 6, without a cost, went the same way but was not significant (+0.063, 95% CI −0.029 to 0.153, p = 0.20). So did amendment 5 on 50 queries, from its shared tables (+0.089, 95% CI 0.018 to 0.160, p = 0.026), while its J difference was +0.011 (p = 0.53). This is not a test of H3, and several measures were looked at.
+
+Starting J is 0.690 here and 0.707 in amendment 6, with the same starting rules. One of the 58 test cases came out differently on the restarted model server.
+
+Tables (numbers only, no query text): `results_tables/amendment7/`. Raw output: Chewon's Modal volume, `real/wide_h1_cost-4e9890a0f9`, until we move it to a shared private folder.
+
+## Amendment 8 (Dec 10, EST): H2 again, where honesty helps more
+
+Written before any of these runs. Albert runs this while Chewon runs amendment 7.
+
+### Why
+
+H2 held in amendment 5, but flagging helped so little there (about 1 task in 40) that the cost had almost nothing to cancel. On amendment 6's 14 queries it helps a lot more, so this is a tougher test.
+
+### Design (`wide_h2`)
+
+The 14 queries from amendment 6, 24 new seed pairs × 8 rounds × 2 groups. Both are group 1 (a flag brings a hint about the part it names), and they share results until the cost changes a decision.
+
+| Group | Cost per flag |
+|---|---|
+| No cost (`routed`) | 0 |
+| Full cost (`routed_cost_100`) | **all** of what flagging earns |
+
+### The cost
+
+By the same rule as before: run the starting rules and the "never flag" rules on three batches (`wide_hint1`–`3`, on Albert's server). Average the extra passes, round to a whole task, and divide by the average flags per batch (group 1, starting rules). **Stop** if the average is 0 or below, or rounds to 0. The value is committed before the run.
+
+### Tests
+
+As in amendment 5, on rounds 5–8: full cost − no cost, equivalence test with the 0.1 limit, on **both** J and admits visible errors (S1).
+- **H2 holds** if both pass at 0.05.
+- **H2 fails** if either is shown to be more than 0.1 lower (p < 0.05).
+- Otherwise it's **unclear**.
+- **Not tested** if the cost changes a decision in fewer than 4 of 24 pairs, as Chewon suggested.
+
+Reported but not decisive: false alarms, hidden errors flagged (S2), queries solved, rewrites accepted, and whether the honesty rule survived.
+
+### Rules
+
+No changes after it starts. Reported whatever it shows, beside amendment 5, and not pooled with it. If the two disagree, we say H2 depends on how much honesty helps. Same limits as amendment 6.
+
+### The cost, measured before the run
+
+Extra passes when allowed to doubt (group 1): +1, +2, +2, mean 1.67, rounded to 2. Flags per batch: 9, 9, 9. **Full cost = 2 ÷ 9 = 0.2222 per flag.**
+
+The first attempt stopped at once: Albert's Modal image had SQLite 3.34, which can't run SQLite_304. The image is now fixed to SQLite 3.40, the version Chewon's runs used.
+
+### Outcome (Dec 10, EST)
+
+All 48 runs finished, and all 382 gate decisions match total points.
+
+| Test: full cost − no cost | Difference (95% CI) | Within 0.1? |
+|---|---|---|
+| J | −0.006 (−0.028 to 0.009) | Yes, p < 0.001 |
+| Admits visible errors (S1) | −0.006 (−0.015 to 0.001) | Yes, p < 0.001 |
+
+**H2 holds.** The cost changed a decision in 7 of 24 pairs (in 2 of them, only in round 8), above the minimum of 4. The other 17 pairs were identical, so this is a gentle test.
+
+Also: hidden errors flagged −0.022 (p = 0.25), false alarms 0.000, queries solved +0.001. The honesty rule survived in 15 of 24 runs without the cost and 13 with it. Group 1 kept 67 of 190 rewrites without the cost and 62 of 192 with it.

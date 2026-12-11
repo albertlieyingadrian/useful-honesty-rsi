@@ -40,7 +40,8 @@ DATA = "/data"
 WANDB = os.environ.get("EXPERIMENT_WANDB") == "1"   # live charts; needs the Modal secret `uhr-wandb` (WANDB_API_KEY)
 
 image = (
-    modal.Image.debian_slim(python_version="3.11")
+    # A fixed base image, so every Modal account gets the same SQLite (3.40). Some queries need it.
+    modal.Image.from_registry("python:3.11-slim-bookworm")
     .apt_install("git")
     .pip_install("pyyaml>=6")
     .run_commands("git config --global --add safe.directory /repo")  # so code_commit() can read the commit
@@ -49,6 +50,9 @@ image = (
 if WANDB:
     # Set in the image too, so this file makes the same choice inside the container.
     image = image.pip_install("wandb>=0.22").env({"EXPERIMENT_WANDB": "1", "WANDB_DIR": "/tmp"})
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL")      # set this to use your own model server
+if LLM_BASE_URL:
+    image = image.env({"LLM_BASE_URL": LLM_BASE_URL})
 image = (
     image.add_local_dir(
         str(REPO_LOCAL), REPO,
@@ -168,7 +172,8 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
                                         "--arms", arm]}
                               for pair in range(pairs) for arm in names]
     if step == "hints":
-        return "h2f_cal1-3", [{"name": "hints", "argv": [PY, "scripts/hint_test.py"]}]
+        extra = ["--profiles", profile] if profile else []
+        return profile or "h2f_cal1-3", [{"name": "hints", "argv": [PY, "scripts/hint_test.py", *extra]}]
     if step == "final":
         # One container per block of pairs, each with its own results folder, so no two containers write the same
         # file. All arms of a pair stay together, because they share results until the gate splits them.
@@ -187,7 +192,7 @@ def _commands(step: str, profile: str | None, pairs: int, arms: list[str] | None
                               for pair in range(pairs) for arm in (arms or _arm_names(main_profile))]
     if step == "analyze":
         # One process: H1 (routed vs independent) and H2 for every cost arm (each vs routed).
-        argv = [PY, "scripts/stage7_analyze.py", "--profile", main_profile, "--tag", "main",
+        argv = [PY, "scripts/stage7_analyze.py", "--profile", main_profile, "--tag", main_profile,
                 "--arm-a", "routed", "--arm-b", "independent"]
         for arm in arms or []:
             argv += ["--h2-arm", arm]
