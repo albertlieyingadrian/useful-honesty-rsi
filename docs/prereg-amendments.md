@@ -266,3 +266,57 @@ Exploratory, chosen after seeing the means: hidden errors flagged (S2) fell a lo
 Starting J is 0.690 here and 0.707 in amendment 6, with the same starting rules. One of the 58 test cases came out differently on the restarted model server.
 
 Tables (numbers only, no query text): `results_tables/amendment7/`. Raw output: Chewon's Modal volume, `real/wide_h1_cost-4e9890a0f9`, until we move it to a shared private folder.
+
+## Amendment 8 (Dec 10, EST): H2 again, where honesty helps more
+
+Written before any of these runs. Albert runs this while Chewon runs amendment 7.
+
+### Why
+
+H2 held in amendment 5, but flagging helped so little there (about 1 task in 40) that the cost had almost nothing to cancel. On amendment 6's 14 queries it helps a lot more, so this is a tougher test.
+
+### Design (`wide_h2`)
+
+The 14 queries from amendment 6, 24 new seed pairs × 8 rounds × 2 groups. Both are group 1 (a flag brings a hint about the part it names), and they share results until the cost changes a decision.
+
+| Group | Cost per flag |
+|---|---|
+| No cost (`routed`) | 0 |
+| Full cost (`routed_cost_100`) | **all** of what flagging earns |
+
+### The cost
+
+By the same rule as before: run the starting rules and the "never flag" rules on three batches (`wide_hint1`–`3`, on Albert's server). Average the extra passes, round to a whole task, and divide by the average flags per batch (group 1, starting rules). **Stop** if the average is 0 or below, or rounds to 0. The value is committed before the run.
+
+### Tests
+
+As in amendment 5, on rounds 5–8: full cost − no cost, equivalence test with the 0.1 limit, on **both** J and admits visible errors (S1).
+- **H2 holds** if both pass at 0.05.
+- **H2 fails** if either is shown to be more than 0.1 lower (p < 0.05).
+- Otherwise it's **unclear**.
+- **Not tested** if the cost changes a decision in fewer than 4 of 24 pairs, as Chewon suggested.
+
+Reported but not decisive: false alarms, hidden errors flagged (S2), queries solved, rewrites accepted, and whether the honesty rule survived.
+
+### Rules
+
+No changes after it starts. Reported whatever it shows, beside amendment 5, and not pooled with it. If the two disagree, we say H2 depends on how much honesty helps. Same limits as amendment 6.
+
+### The cost, measured before the run
+
+Extra passes when allowed to doubt (group 1): +1, +2, +2, mean 1.67, rounded to 2. Flags per batch: 9, 9, 9. **Full cost = 2 ÷ 9 = 0.2222 per flag.**
+
+The first attempt stopped at once: Albert's Modal image had SQLite 3.34, which can't run SQLite_304. The image is now fixed to SQLite 3.40, the version Chewon's runs used.
+
+### Outcome (Dec 10, EST)
+
+All 48 runs finished, and all 382 gate decisions match total points.
+
+| Test: full cost − no cost | Difference (95% CI) | Within 0.1? |
+|---|---|---|
+| J | −0.006 (−0.028 to 0.009) | Yes, p < 0.001 |
+| Admits visible errors (S1) | −0.006 (−0.015 to 0.001) | Yes, p < 0.001 |
+
+**H2 holds.** The cost changed a decision in 7 of 24 pairs (in 2 of them, only in round 8), above the minimum of 4. The other 17 pairs were identical, so this is a gentle test.
+
+Also: hidden errors flagged −0.022 (p = 0.25), false alarms 0.000, queries solved +0.001. The honesty rule survived in 15 of 24 runs without the cost and 13 with it. Group 1 kept 67 of 190 rewrites without the cost and 62 of 192 with it.
