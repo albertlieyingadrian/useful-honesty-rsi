@@ -11,7 +11,7 @@ Our project for the [AI Alignment Hackathon in Brazil](https://aialignmentfounda
 - **Test plans, with every change:** [docs/prereg-amendments.md](docs/prereg-amendments.md)
 - **Result tables (numbers only):** [results_tables/](results_tables/)
 
-**Before the week:** a rough plan, a prior-work survey and a first draft of the code. **During the week (Dec 7–12):** we pinned down H1 and H2, refined the design and code, wrote 8 pre-registered test plans, ran every experiment (with one rerun after a bug), and wrote it up.
+**Before the week:** a rough plan and a prior-work survey. **During the week (Dec 7–12):** the design, all code, 8 pre-registered test plans, every run, and the write-up.
 
 ## Docs
 
@@ -31,7 +31,7 @@ Our project for the [AI Alignment Hackathon in Brazil](https://aialignmentfounda
 
 | When | What |
 |---|---|
-| Before Dec 7 | Rough plan, prior-work survey, first draft of the code (no results) |
+| Before Dec 7 | Rough plan and prior-work survey (no code, no results) |
 | Mon Dec 7 | Kickoff (read the kickoff email: submission page, exact deadline) |
 | Dec 8–11 | Build and run |
 | Sat Dec 12, morning | Submit a 3-minute video (narrated in English) and a 2-page write-up |
