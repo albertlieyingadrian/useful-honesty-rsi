@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 176" width="880" height="176" role="img" aria-label="Visible mistakes admitted, rounds 5 to 8: before editing 100%, group 1 94%, mild penalty 95%, strong penalty 84%." font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Inter, Arial, sans-serif">
+<title>Visible mistakes admitted, rounds 5 to 8: before editing 100%, group 1 94%, mild penalty 95%, strong penalty 84%.</title>
+<style>
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.dot{animation:pulse 4.8s ease-in-out infinite}
+.flow{stroke-dasharray:4 5;animation:flow 1.4s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) both}
+.draw{transform-box:fill-box;transform-origin:left center;animation:grow 1.8s cubic-bezier(.4,0,.2,1) both}
+.show{animation:show .6s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:.3}35%{opacity:1}}
+@keyframes flow{to{stroke-dashoffset:-18}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes show{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<text x="128.0" y="22.0" font-size="14" font-weight="400" fill="#1d1d1f" text-anchor="end" >Before editing</text><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#cdd2da" stroke-width="1.2"/></pattern></defs><rect x="140" y="6" width="560.0" height="22" rx="6" fill="url(#hatch)" stroke="#cdd2da" stroke-width="1" class="grow" style="animation-delay:0.00s"/><text x="710.0" y="22.5" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start" class="show" style="animation-delay:0.80s">100%</text><text x="128.0" y="62.0" font-size="14" font-weight="400" fill="#1d1d1f" text-anchor="end" >Group 1</text><rect x="140" y="46" width="526.4" height="22" rx="6" fill="#14528f" class="grow" style="animation-delay:0.12s"/><text x="676.4" y="62.5" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start" class="show" style="animation-delay:0.92s">94%</text><text x="128.0" y="102.0" font-size="14" font-weight="400" fill="#1d1d1f" text-anchor="end" >Mild penalty</text><rect x="140" y="86" width="532.0" height="22" rx="6" fill="#8a6a00" class="grow" style="animation-delay:0.24s"/><text x="682.0" y="102.5" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start" class="show" style="animation-delay:1.04s">95%</text><text x="128.0" y="142.0" font-size="14" font-weight="400" fill="#1d1d1f" text-anchor="end" >Strong penalty</text><rect x="140" y="126" width="470.4" height="22" rx="6" fill="#b3261e" class="grow" style="animation-delay:0.36s"/><text x="620.4" y="142.5" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start" class="show" style="animation-delay:1.16s">84%</text>
+</svg>
