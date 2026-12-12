@@ -1,4 +1,4 @@
-"""Make the 2-page PDF: python3 docs/writeup/build.py"""
+"""Make the 2-page PDF plus its 1-page appendix: python3 docs/writeup/build.py"""
 import os
 import re
 import subprocess
@@ -25,5 +25,5 @@ text = re.sub(r"<style.*?</style>|<svg.*?</svg>|<title>.*?</title>|<!--.*?-->|<[
 print(f"{OUT}: {pages} page(s), {len(text.split())} words")
 for t in re.findall(r"<mark>(.*?)</mark>", html, re.S):
     print("  still to confirm:", t)
-if pages != 2:
-    sys.exit("Too long: it must be 2 page(s). Cut some text.")
+if pages != 3:
+    sys.exit("Wrong length: it must be 2 pages plus a 1-page appendix. Cut some text.")
