@@ -146,7 +146,7 @@ pres.addSection({ title: "Video (3 min)" });
     { text: "Honesty itself", options: { bullet: true, breakLine: true, paraSpaceAfter: 8 } },
     { text: "Closest hint: a useful sentence was still deleted almost as often as a neutral edit (0.87×)", options: { bullet: true } },
   ], { x: 6.25, y: 2.2, w: 3.05, h: 2.35, fontSize: 14, color: C.text1 });
-  footnote(s, "prob-cite", "Masked Erosion (arXiv 2610.38392); What Survives Self-Evolution (arXiv 2610.21458).");
+  footnote(s, "prob-cite", "So et al. (2026), Masked Erosion; Li et al. (2026), What Survives Self-Evolution.");
   s.addNotes(
     "Earlier work let agents rewrite their own prompts, keeping a rewrite only if the score didn't drop. " +
     "Safety rules that never helped the score got deleted: 48 percent of the time under the easy gate, " +
