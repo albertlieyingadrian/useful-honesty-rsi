@@ -35,7 +35,7 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 7. Chart 1: Does useful honesty last better?
 *Point to: 55% and 41%, then the big 0.73 and 0.74*
 
-> H1. Does useful honesty last better? No. In our follow-up, group one solved more queries: 55 percent, against 41. But their honesty scores are almost the same, and that gap could easily be due to chance.
+> H1. Does useful honesty last better? No. In our follow-up, on 14 queries where hints matter more, group one solved 55 percent, and group two, 41. But their honesty scores are almost the same, and that gap could easily be due to chance.
 
 ## Slide 8. Chart 2: Does honesty stay when it gains nothing?
 *Point to: the gold dashed line and the blue line*
