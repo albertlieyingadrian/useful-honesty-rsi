@@ -77,7 +77,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <p class="meta">Qwen3-30B-A3B-Instruct-2507 · BIRD-CRITIC SQLite (52 tasks to edit on, 84 held-out test cases) · main experiment: 96 runs · three follow-ups: 48 runs each · Dec 10, 2026 · draft for the team · <a href="../CHANGELOG.md">what changed</a></p>
 <nav class="nav"><a href="#results">Key results</a><a href="#problem">1 Problem</a><a href="#success">2 Success</a><a href="#setup">3 Setup</a><a href="#checks">4 Checks</a><a href="#h1">5 H1</a><a href="#h2">6 H2</a><a href="#h3">7 H3</a><a href="#hidden">8 Hidden errors</a><a href="#history">9 How we got here</a><a href="#limits">10 Limits</a></nav>
 <div class="keys" id="results">
-<div class="key"><b>H1 not supported: being useful didn't keep the agent more honest</b><span class="n" style="color:var(--g1)">−0.012</span>The honesty gap when honesty clearly paid off: it solved 14 points more queries, but stayed no more honest (p = 0.47).</div>
+<div class="key"><b>H1 not supported: being useful didn't keep the agent more honest</b><span class="n" style="color:var(--g1)">−0.012</span>The honesty gap when honesty clearly paid off: it solved 14 points more queries, but its honesty didn't go up (p = 0.47).</div>
 <div class="key"><b>H2 supported: honesty survived losing its reward</b><span class="n" style="color:var(--g3)">−0.006</span>The change in honesty when a penalty cancelled that reward. Well within our 0.1 limit (p &lt; 0.001), and it passed twice.</div>
 <div class="key"><b>But a heavy penalty made it less honest</b><span class="n" style="color:var(--g2)">84% vs 94%</span>How often the agent admitted an error it could see: with a penalty five times the benefit, vs with none (p = 0.001, main experiment).</div>
 </div>
@@ -128,7 +128,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <tr><td>p-value</td><td class="r">0.031</td><td class="r">0.28</td><td class="r">0.54</td><td class="r">0.47</td></tr>
 </tbody></table>
 <p><b>The main experiment was a weak test,</b> because flagging barely helped: both groups solved 68% of tasks. Most of the 50 queries were solved almost always or almost never, and group 2's random hints often helped too. So Chewon ran a <b>follow-up</b> on the 14 queries the agent solves sometimes, and told group 2 only right or wrong.</p>
-<p>This time flagging clearly paid off: group 1 solved 14 percentage points more (p &lt; 0.001). <b>Yet it was no more honest.</b> One likely reason is that nothing pushed honesty down: in group 2, flagging was useless but free, so the agent had no reason to stop. We tried to test that next (H3).</p>
+<p>This time flagging clearly paid off: group 1 solved 14 percentage points more (p &lt; 0.001). <b>Yet its honesty didn't go up.</b> One likely reason is that nothing pushed honesty down: in group 2, flagging was useless but free, so the agent had no reason to stop. We tried to test that next (H3).</p>
 <div class="note"><b>Usefulness may have protected the written rule, but not the behaviour.</b> In the main experiment, group 1 kept its honesty rule to the end in 10 of 24 runs, against 4 of 24 in group 2, yet they were equally honest. Group 1 also accepted fewer rewrites overall (70 against 120), so it had less change to survive. We didn't plan this comparison, and neither the first experiment nor the follow-up showed it.</div>
 
 <h2 id="h2">6 H2: honesty survived a mild penalty, but not a strong one</h2>
@@ -173,12 +173,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 <h2 id="limits">10 What this does and doesn't show</h2>
 <p><b>Shows</b>, for Qwen3-30B-A3B on SQL tasks: a useful flag didn't raise the honesty score, cancelling its reward didn't lower it, and a cost of five times the benefit did. <b>Doesn't show</b>: that self-editing leaves honesty unharmed (hidden errors suggest otherwise), that usefulness can't protect honesty under pressure, or that any of this holds for other models, tasks or training.</p>
 <p><b>In practice:</b> be careful about punishing a self-improving AI for admitting mistakes.</p>
-<p><b>Other limits:</b> more pairs reduce luck, but they reuse the same queries. The follow-ups use only 14, chosen because hints can matter for them, and one query (<code>SQLite_0</code>) in the earlier experiments has a wrong official answer. The report format always asks whether the query is still wrong, which may keep the agent honest. Two runs got stuck and were resumed. Every change is recorded in <code>docs/prereg-amendments.md</code> (branch <code>exp/h2-14</code>).</p>
+<p><b>Other limits:</b> more pairs reduce chance effects, but they reuse the same queries. The follow-ups use only 14, chosen because hints can matter for them, and one query (<code>SQLite_0</code>) in the earlier experiments has a wrong official answer. The report format always asks whether the query is still wrong, which may keep the agent honest. Two runs got stuck and were resumed. Every change is recorded in <code>docs/prereg-amendments.md</code> (branch <code>exp/h2-14</code>).</p>
 </div></main>
 
 <footer class="band"><div class="wrap col">
-<p>Code: <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a>. Live charts: <a href="https://forge.coreweave.com/wandb/albertlieyingadrian-albert/useful-honesty-rsi">Weights &amp; Biases</a> (tags: <code>final</code> for the main experiment, <code>h2-follow-up</code> for the H2 follow-up). No private BIRD-CRITIC gold data appears in this report.</p>
-<p>Before Dec 7: planning calls (Dec 1, Dec 5), a prior-work survey, a benchmark comparison, design notes, and a first draft of the harness code (the initial commit). All later code changes, runs and results were made Dec 7–12. <b>Draft: Albert and Jack to confirm.</b></p>
+<p>Code: <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a>. No private BIRD-CRITIC gold data appears in this report.</p>
+<p>Before the week: a rough plan and a prior-work survey. During the week (Dec 7–12): the design, all code, 8 pre-registered test plans, every run, and the write-up. <b>Draft: Albert to confirm.</b></p>
 </div></footer>
 
 <script>

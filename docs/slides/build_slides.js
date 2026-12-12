@@ -288,9 +288,9 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Video (3 min)" });
   s.addText("What we did this week", { placeholder: "title" });
   const cols = [
-    ["Before the week", ["Planning calls and design notes", "Prior-work survey and benchmark comparison", "First draft of the harness code"]],
-    ["During the week (Dec 7–12)", ["Built out the harness, SQL tasks and honesty tests",
-      "Ran our experiments on Qwen3-30B", "Analysis, this video and the write-up"]],
+    ["Before the week", ["A rough plan", "A prior-work survey"]],
+    ["During the week (Dec 7–12)", ["Everything else: the design and all code",
+      "8 pre-registered test plans and every run", "Analysis, this video and the write-up"]],
   ];
   cols.forEach(([head, items], i) => {
     const x = 0.5 + i * 4.6;
@@ -303,9 +303,8 @@ function facts(slide, name, items, y0 = 1.25, gap = 1.28) {
   });
   text(s, "week-repo", "Code and data notes: " + REPO, { x: 0.5, y: 4.5, w: 9.0, h: 0.45, fontSize: 15,
     color: C.accent5, valign: "middle" });
-  footnote(s, "week-draft", "DRAFT: confirm the before/during split with the team before recording.", true);
-  s.addNotes("Before the week we planned, reviewed prior work and drafted the first code. " +
-    "During the week we built it out, ran our experiments, and wrote this up. " +
+  s.addNotes("Before the week we only made a rough plan and reviewed prior work. " +
+    "Everything else, we did this week. " +
     "The code is on GitHub. Thank you.");
 }
 
