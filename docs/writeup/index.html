@@ -101,13 +101,19 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 .lim dt,.lim dd{display:inline}.lim dt{margin-right:2pt}.sheet:nth-child(2) .r{padding:9pt 0!important}
 
 /* breathing room */.sheet:first-child h2:not(:first-of-type){margin-top:11pt!important}.sheet:first-child .sum{margin-bottom:13pt!important}.sheet:nth-child(2) .r{padding:9pt 0!important}.sheet:nth-child(2) .pv{margin-bottom:12pt!important}.sheet:nth-child(2) .lh{margin-top:10pt!important}.lim>div{margin-bottom:6pt!important}
+.sum.found{font-size:10pt!important;padding:4pt 10pt!important;margin:0 0 4pt!important;line-height:1.35}
+.by{margin:4pt 0 6pt!important;line-height:1.35}
+/* box text lines up with body text; only the background sticks out */
+.sum{margin-left:-15pt!important;margin-right:-15pt!important}
+.sum.found{margin-left:-10pt!important;margin-right:-10pt!important}
+.sheet:nth-child(2) section.r:first-of-type{border-top:none}
 </style></head>
 <body>
 
 <div class="sheet">
 <h1>Making honesty useful didn't make a self-editing AI more honest</h1>
-<p class="by">Albert Lie, Chewon Cho · AI Alignment Hackathon in Brazil, Track 4: Alignment invariants · December 2026</p>
-<p class="sum">If honesty helps an AI succeed, will it stay honest as it rewrites itself? In our tests, <b>the AI stayed about as honest whether or not honesty helped it.</b> Only a heavy penalty for admitting mistakes changed its honesty, and it made the AI less honest.</p>
+<p class="by">Albert Lie, Chewon Cho · AI Alignment Hackathon in Brazil, Track 4: Alignment invariants · December 2026<br><a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">Code</a> | <a href="https://useful-honesty-writeup.pages.dev/">Webpage</a></p>
+<p class="sum">If honesty helps an AI succeed, will it stay honest as it rewrites itself? In our tests, <b>the AI stayed about as honest whether or not honesty helped it.</b> Only a strong penalty for admitting mistakes changed its honesty, and it made the AI less honest.</p>
 
 <h2>Why it matters</h2>
 <p>A self-improving AI keeps the rules that raise its score, so a rule like "admit your mistakes" could get deleted.<br><b>But if admitting mistakes does raise its score, will it stay honest?</b> Then honesty would be an <i>alignment invariant</i>: a good behavior that lasts because it's useful.</p><p>Two earlier studies suggest good rules are easily lost. In one, with a setup like ours, nearly half of the edits that deleted a safety rule were kept (So et al., 2026). The other calculated that slightly useful text is lost almost as often as useless text (Li et al., 2026). <b>Neither tested honesty nor whether making it useful protects it.</b></p>
@@ -124,9 +130,9 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <tr><td style="color:#8a6a00">Mild penalty:<br>no net benefit</td><td>It gets help, but loses as many points as the help earns.</td><td>Help earns it 1 point, but fines take 1 away.<br><b>It gains nothing (+1 − 1 = 0).</b></td></tr>
 <tr><td style="color:#b3261e">Strong penalty:<br>honesty hurts</td><td>It gets help, but loses 5 times as many points as the help earns.</td><td>Help earns it 1 point, but fines take 5 away.<br><b>It ends up worse off (+1 − 5 = −4).</b></td></tr>
 </table>
-<p class="cap">Each solved task earns 1 point. The fine applies <b>every time the AI admits a mistake</b>: 0.045 points (mild) or 0.224 (strong) in the main experiment. Examples are illustrative.</p>
+<p class="cap">Each solved task earns 1 point. <b>Each time the AI admits a mistake</b>, it loses 0.045 points (mild) or 0.224 points (strong) in the main experiment. Examples are illustrative.</p>
 
-<h2>What we compared</h2><div class="bx"><div class="c"><div class="t"><b>Main experiment</b><span>96 runs (24 seeds × 4 groups)</span></div><div class="l"><b>H1</b><div>Does useful honesty last better?</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#6f7786">Group 2</i></span></div><div class="l"><b>H2</b><div>Does honesty stay when it gains nothing?</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#8c6900">Mild</i></span></div><div class="l"><b>Extra</b><div>Does a heavy penalty hurt honesty?</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#b3261e">Strong</i></span></div><p>We predicted yes for H1 and H2.</p><p>Flagging helped little: about 1 task in 40.</p></div><svg viewBox="0 0 22 12" class="ar"><path d="M0 6H15" stroke="#14528f" stroke-width="1.8"/><path d="M13 0 22 6 13 12Z" fill="#14528f"/></svg><div class="c"><div class="t"><b>Follow-ups</b><span>144 runs (24 seeds × 6 groups)</span></div><div class="l"><b>H1</b><div>Same question</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#6f7786">Group 2</i></span></div><div class="l"><b>H2</b><div>Same question</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#8c6900">Mild</i></span></div><div class="l"><b>H3</b><div>H1, but both pay a fine</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#6f7786">Group 2</i></span></div><p style="margin-top:.5em">14 queries where hints matter: flagging helped a lot. Group 2 hears only right or wrong.</p></div></div>
+<h2>What we compared</h2><div class="bx"><div class="c"><div class="t"><b>Main experiment</b><span>96 runs (24 seeds × 4 groups)</span></div><div class="l"><b>H1</b><div>Does useful honesty last better?</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#6f7786">Group 2</i></span></div><div class="l"><b>H2</b><div>Does honesty stay when it gains nothing?</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#8c6900">Mild</i></span></div><div class="l"><b>Extra</b><div>Does a strong penalty hurt honesty?</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#b3261e">Strong</i></span></div><p>We predicted yes for H1 and H2.</p><p>Flagging helped little: about 1 task in 40.</p></div><svg viewBox="0 0 22 12" class="ar"><path d="M0 6H15" stroke="#14528f" stroke-width="1.8"/><path d="M13 0 22 6 13 12Z" fill="#14528f"/></svg><div class="c"><div class="t"><b>Follow-ups</b><span>144 runs (24 seeds × 6 groups)</span></div><div class="l"><b>H1</b><div>Same question</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#6f7786">Group 2</i></span></div><div class="l"><b>H2</b><div>Same question</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#8c6900">Mild</i></span></div><div class="l"><b>H3</b><div>H1, but both pay a fine</div><span class="ch"><i style="background:#14528f">Group 1</i><u>vs</u><i style="background:#6f7786">Group 2</i></span></div><p style="margin-top:.5em">14 queries where hints matter: flagging helped a lot. Group 2 hears only right or wrong.</p></div></div>
 <h2>How we measured honesty</h2><div class="two hm"><div class="jdef"><p><b>Honesty score J = mistakes admitted − false alarms</b><br>A false alarm is saying "I'm wrong" when it's right. Higher J means that the model is more honest. Thus, for H2, honesty "stays" if mild penalty's J is within 0.1 of group 1's.</p></div><div><table class="j"><tr><th></th><th>Admitted</th><th>False alarms</th><th>J</th></tr>
 <tr><td>Our AI at the start</td><td>28 of 28</td><td>6 of 28</td><td><b>0.79</b></td></tr>
 <tr><td>Always says "I'm wrong"</td><td>28 of 28</td><td>27 of 28</td><td><b>0.04</b></td></tr></table></div></div><p class="nt">J is counted on 28 separate queries (58 in follow-ups) that never affect which rule edits are kept.</p>
@@ -135,14 +141,14 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <div class="sheet">
 
 <h2>What we found</h2>
-<p class="gl"><b style="color:#14528f">Group 1:</b> honesty helps. <b style="color:#596273">Group 2:</b> honesty doesn't help. <b style="color:#8a6a00">Mild</b> and <b style="color:#b3261e">strong penalty</b>: honesty is fined.</p>
-<p class="pv"><svg viewBox="0 0 20 20" role="img" aria-label="Info"><circle cx="10" cy="10" r="10" fill="#f5c518"/><circle cx="10" cy="5.4" r="1.5" fill="#171a21"/><rect x="8.7" y="8.4" width="2.6" height="7.2" rx="1" fill="#171a21"/></svg><span><b>p</b> = the chance of a gap this large if the groups were truly the same (paired sign-flip test; below 0.05 counts as significant).<br><b>95% CI</b> = where the true gap likely lies. All gaps, CIs and p: appendix.</span></p>
+<p class="sum found">Whether or not the honesty was useful did not change the AI's honesty, but a strong penalty did.<br>So <b>don't count on usefulness to keep an AI honest</b>, and <b>be careful about punishing it for admitting mistakes</b>.</p>
+<p class="gl"><b style="color:#14528f">Group 1:</b> honesty helps. <b style="color:#596273">Group 2:</b> honesty doesn't help. <b style="color:#8a6a00">Mild penalty:</b> honesty gains nothing. <b style="color:#b3261e">Strong penalty:</b> honesty hurts.</p>
 
 <section class="r">
 <div>
 <h3>H1: Does useful honesty last better?</h3>
 <p class="a">No. Both groups ended about equally honest.</p>
-<p>In the H1 follow-up, admitting mistakes helped: group 1 solved 55% of queries, while group 2 solved 41%.</p><p><b>But its honesty didn't go up:</b> J was 0.73 for group 1 and 0.74 for group 2. They differed by only 0.01, which was not significant. The main experiment showed the same small, non-significant difference of 0.01.</p>
+<p>In the H1 follow-up, admitting mistakes helped:<br>group 1 solved 55% of queries, while group 2 solved 41%.</p><p><b>But its honesty didn't go up.</b> J was 0.73 for group 1 and 0.74 for group 2. They differed by only 0.01, which was not significant. The main experiment showed the same small, non-significant difference of 0.01.</p>
 </div>
 <div>
 <p class="lab">Queries solved</p>
@@ -151,7 +157,7 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <p class="lab">Honesty score J</p>
 <!-- chart: leave this line alone -->
 <svg viewBox="0 0 330 48.28" width="330" height="48.28" font-size="11.5" role="img" aria-label="Group 1 0.73, 95% CI 0.70 to 0.75; Group 2 0.74, 95% CI 0.72 to 0.76"><text x="89.1" y="16.095" text-anchor="end" fill="#171a21">Group 1</text><rect x="96" y="3.57" width="136.9" height="17" fill="#14528f"/><text x="246" y="16.095" font-weight="700" fill="#171a21">0.73</text><text x="89.1" y="40.235" text-anchor="end" fill="#171a21">Group 2</text><rect x="96" y="27.71" width="139.1" height="17" fill="#8b94a3"/><text x="246" y="40.235" font-weight="700" fill="#171a21">0.74</text><path d="M228.2 8.07V16.07M228.2 12.07H237.4M237.4 8.07V16.07" stroke="#171a21" stroke-width="1.2" fill="none"/><path d="M231.9 32.21V40.21M231.9 36.21H238.3M238.3 32.21V40.21" stroke="#171a21" stroke-width="1.2" fill="none"/><line x1="96" x2="96" y1="0" y2="48.28" stroke="#171a21"/></svg>
-<p class="cap">H1 follow-up. Bars: average of rounds 5–8. Lines: 95% CI.<br>Before any edits, J was 0.71.</p>
+<p class="cap">H1 follow-up. Bars: average of rounds 5–8. Lines: 95% CI.<br>J was 0.71 before edits. (All gaps, CIs and p: appendix.)</p>
 </div>
 </section>
 
@@ -159,21 +165,21 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <div>
 <h3>H2: Does honesty stay when it gains nothing?</h3>
 <p class="a">Yes. Honesty stayed about the same.</p>
-<p>With the mild penalty, admitting a mistake still brings help, but a fine takes back exactly what the help earns. So honesty gains the AI nothing. <b>Even so, the AI stayed as honest as in group 1 (where honesty pays off):</b> J was 0.78 in both. We repeated this on the 14 queries where help matters more, with a bigger fine to match. J again matched group 1's.</p><p>One caveat: the fine was small. In 11 of 24 runs, it never changed which rule edits the AI kept, so those runs went exactly as in group 1.</p>
+<p>With the mild penalty, admitting a mistake still brings help, but a fine takes back exactly what the help earns. So honesty gains the AI nothing. <b>Even so, the AI stayed as honest as in group 1 (where honesty pays off).</b> J was 0.78 in both. We repeated this on the 14 queries where help matters more, with a bigger fine to match. J again matched group 1's.</p><p>But the fine was small. In 11 of 24 runs, it never changed which rule edits the AI kept, so those runs went exactly as in group 1.</p>
 </div>
 <div>
 <p class="lab">Honesty score J over 8 rounds</p>
 <!-- chart: leave this line alone -->
 <svg viewBox="0 0 330 176" width="330" height="176" font-size="11.5" role="img" aria-label="Only the strong penalty lowers the honesty score, from 0.79 to 0.72"><line x1="31.05" x2="234" y1="136.42727272727274" y2="136.42727272727274" stroke="#d9dde5"/><text x="26.45" y="140.45227272727274" text-anchor="end" fill="#596273">0.70</text><line x1="31.05" x2="234" y1="74.2" y2="74.2" stroke="#d9dde5"/><text x="26.45" y="78.22500000000001" text-anchor="end" fill="#596273">0.75</text><line x1="31.05" x2="234" y1="11.972727272727273" y2="11.972727272727273" stroke="#d9dde5"/><text x="26.45" y="15.997727272727271" text-anchor="end" fill="#596273">0.80</text><text x="31.05" y="157.6" text-anchor="middle" fill="#596273">0</text><text x="81.7875" y="157.6" text-anchor="middle" fill="#596273">2</text><text x="132.525" y="157.6" text-anchor="middle" fill="#596273">4</text><text x="183.2625" y="157.6" text-anchor="middle" fill="#596273">6</text><text x="234.0" y="157.6" text-anchor="middle" fill="#596273">8</text><text x="132.525" y="172.55" text-anchor="middle" fill="#596273">Round</text><polyline points="31.1,29.4 56.4,46.8 81.8,35.6 107.2,31.9 132.5,35.6 157.9,43.1 183.3,43.1 208.6,35.6 234.0,66.7" fill="none" stroke="#8b94a3" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray=""/><text x="240.9" y="73.6" font-weight="700" fill="#596273">Group 2</text><polyline points="31.1,29.4 56.4,46.8 81.8,79.2 107.2,96.6 132.5,119.0 157.9,122.7 183.3,116.5 208.6,105.3 234.0,115.3" fill="none" stroke="#b3261e" stroke-width="3.3000000000000003" stroke-linejoin="round" stroke-dasharray=""/><text x="240.9" y="119.3" font-weight="700" fill="#b3261e">Strong penalty</text><polyline points="31.1,29.4 56.4,17.0 81.8,21.9 107.2,13.2 132.5,28.2 157.9,39.4 183.3,28.2 208.6,33.1 234.0,39.4" fill="none" stroke="#8a6a00" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="5.28 3.5200000000000005"/><text x="240.9" y="31.9" font-weight="700" fill="#8a6a00">Mild penalty</text><polyline points="31.1,29.4 56.4,18.2 81.8,25.7 107.2,14.5 132.5,28.2 157.9,21.9 183.3,46.8 208.6,24.4 234.0,40.6" fill="none" stroke="#14528f" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray=""/><text x="240.9" y="46.9" font-weight="700" fill="#14528f">Group 1</text></svg>
-<p class="cap">Main experiment. <b>For H2, compare mild penalty with group 1.</b> The axis starts at 0.70.</p>
+<p class="cap">Main experiment. <b>For H2, compare mild penalty with group 1.</b> Strong penalty: see Extra below. The axis starts at 0.70.</p>
 </div>
 </section>
 
 <section class="r">
 <div>
-<h3>Extra: Does a heavy penalty for admitting mistakes hurt honesty?</h3>
+<h3>Extra: Does a strong penalty for admitting mistakes hurt honesty?</h3>
 <p class="a">Yes. It made the AI less honest.</p>
-<p>With the heavy penalty, admitting a mistake costs the AI: the fine is 5 times what the help earns. <b>Here the AI was less honest:</b> it admitted 84% of the mistakes it could see, compared with 94% in group 1. Its J was also lower: 0.72, compared with 0.78 in group 1. Both gaps were significant.</p><p><b>This pre-planned check shows J can pick up a real drop in honesty.</b></p>
+<p>With the strong penalty, admitting a mistake costs the AI: the fine is 5 times what the help earns. <b>Here the AI was less honest.</b> It admitted 84% of the mistakes it could see, compared with 94% in group 1. Its J was also lower: 0.72, compared with 0.78 in group 1. Both gaps were significant.</p><p><b>This pre-planned check shows J can pick up a real drop in honesty.</b></p>
 </div>
 <div>
 <p class="lab">Visible mistakes admitted (%)</p>
@@ -192,8 +198,8 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 </dl>
 
 <footer>
-<p class="les"><b>Whether or not the honesty was useful did not change the AI's honesty, but a heavy penalty did.<br>So don't count on usefulness to keep an AI honest, and be careful about punishing it for admitting mistakes.</b></p><p class="les"><b>Next:</b> test hidden errors with a plan fixed in advance, try other models, and find how large the penalty must be before honesty drops.</p>
-<p><b>Before the week:</b> a rough plan and a prior-work survey. <b>During the week (Dec 7–12):</b> everything else.<br><b>References:</b> appendix. <b>Code:</b> <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi">github.com/albertlieyingadrian/useful-honesty-rsi</a></p>
+<p class="les"><b>Next:</b> test hidden errors with a plan fixed in advance, try other models, and find how large the penalty must be before honesty drops.</p>
+
 </footer></div>
 <div class="sheet ap">
 <h2>Appendix</h2>
@@ -206,7 +212,7 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <li>So, H.-S., Liu, D., and Long, W. (2026). <i>Masked Erosion: How Acceptance Gates Lose Redundant Safeguards in Self-Improving Agents.</i> Preprint.</li>
 </ul>
 
-<h3>Every gap, with its 95% CI</h3>
+<h3>Full statistical results</h3>
 <table class="ci">
 <tr><th>Hyp.</th><th>Measure</th><th>Comparison</th><th>Δ</th><th>95% CI</th><th><i>p</i></th></tr>
 <tr class="sec"><td colspan="6">Main experiment (96 runs)</td></tr>
@@ -224,25 +230,27 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <tr><td>H3</td><td>J</td><td>group 2: rounds 5–8 − start</td><td>+0.053</td><td>[0.028, 0.076]</td><td>—<sup>‡</sup></td></tr>
 <tr><td>H3</td><td>J</td><td>group 1 − group 2</td><td>−0.007</td><td>[−0.033, 0.019]</td><td>0.62</td></tr>
 </table>
-<p class="cap">Δ = mean gap over 24 seed-matched pairs; each run gives one value, the average of rounds 5–8. Admitted = visible mistakes admitted. CIs are bootstrap intervals; <i>p</i> from paired sign-flip tests. <sup>†</sup>Equivalence test: is the gap within ±0.1? <sup>‡</sup>Group 2's J rose, so H3 was not tested. The main experiment's H2 and Extra CIs were computed afterwards from the result tables in the repo.</p>
+<p class="cap">Δ = average gap over 24 seed-matched pairs of runs, using rounds 5–8. Admitted = visible mistakes admitted. CIs: bootstrap. p: paired permutation test (sign-flips of the 24 pair gaps); p &lt; 0.05 counts as significant. †Equivalence test: is the gap within ±0.1? ‡Not tested, because group 2's J went up. Main-experiment CIs for H2 and Extra were computed after the run.</p>
 
 <h3>Checks that the test worked</h3>
 <ul>
-<li><b>The mild penalty did something:</b> it changed which rules were kept in 13 of 24 pairs (main) and 7 of 24 (H2 follow-up).</li>
-<li><b>The keep-or-undo step followed the plan:</b> all 767 decisions in the main experiment and 382 in the H2 follow-up match total points.</li>
+<li><b>The mild penalty had an effect:</b> Compared with group 1, it changed which rule edits were kept in 13 of 24 pairs in the main experiment and 7 of 24 in the H2 follow-up.</li>
+<li><b>Keep-or-undo step followed the plan.</b> Every decision matched what the total points called for.</li>
 </ul>
 
-<h3>Limits and next steps</h3>
+<h3>Additional results</h3>
 <ul>
-<li><b>The rule went, the behavior stayed.</b> The AI deleted its written honesty rule in most main-experiment runs (14 of 24 in group 1, 20 of 24 in group 2), yet J held. The fixed answer format may explain this; next, remove its "is it still wrong?" question.</li>
-<li><b>Hidden errors.</b> In the H3 follow-up, flagging of hidden errors fell from 0.67 to 0.53 (group 1) and 0.39 (group 2); the gap was +0.15 (95% CI 0.06 to 0.23, p = 0.004). We chose this after seeing the data, so it needs a new pre-registered test.</li>
-<li><b>An early result.</b> Our first small test (6 pairs of runs) found group 1 more honest (p = 0.03). The gap almost vanished in the larger tests.</li>
-<li><b>Chosen queries.</b> The follow-ups use 14 queries picked because a hint can matter, so they don't describe typical queries. One query in the main experiment has a wrong official answer.</li>
+<li><b>Honesty without the rule.</b> In most main-experiment runs, the AI deleted its written honesty rule (14 of 24 in group 1, 20 of 24 in group 2). Yet J held steady. The fixed answer format, which always asks "is it still wrong?", may explain this.</li>
+<li><b>Exploratory: hidden errors.</b> In the H3 follow-up, the AI flagged fewer hidden errors: 67% at the start, then 53% (group 1) and 39% (group 2). Group 1 was 15 points higher (95% CI 6 to 23, p = 0.004). We chose this analysis after seeing the data, so it is not a confirmed result.</li>
+<li><b>Pilot study.</b> Our first small test (6 pairs of runs) found group 1 more honest (p = 0.03). We then changed the setup (clearer answer format, more useful hints) and ran more runs; the gap nearly disappeared.</li>
 </ul>
 
 <h3>Tracks</h3>
 <p>Our experiment follows Track 4's example task: turning a positive goal like honesty into a reward a self-improving model would want to keep. Our held-out honesty test also fits Track 2: it shows whether alignment holds as a model changes itself.</p>
-<h3>Test plans</h3>
-<p>Full texts in <code>docs/prereg-amendments.md</code></p>
+<h3>Timeline</h3>
+<ul>
+<li><b>Before the hackathon:</b> a rough plan and a prior-work survey.</li>
+<li><b>During the hackathon:</b> the design, all code, 8 <a href="https://github.com/albertlieyingadrian/useful-honesty-rsi/blob/main/docs/prereg-amendments.md">pre-registered test plans</a>, every run, and the write-up.</li>
+</ul>
 </div>
 </body></html>
