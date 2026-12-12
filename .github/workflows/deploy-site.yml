@@ -1,0 +1,45 @@
+# Rebuilds the 2-pager, poster and slides, and deploys the preview site to Cloudflare Pages.
+# - Merge into main  -> live site: https://useful-honesty-writeup.pages.dev
+# - Pull request from this repo -> test copy at https://<branch>.useful-honesty-writeup.pages.dev (live site untouched)
+# Needs the repo secret CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit only) and the variable CLOUDFLARE_ACCOUNT_ID.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/deploy-site.yml"]
+  pull_request:
+    paths: ["docs/**", ".github/workflows/deploy-site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # Never run for pull requests from forks: they must not reach the token.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Build (fails if the write-up is not 2 pages + appendix)
+        run: python3 docs/site/build.py
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+        run: |
+          npx -y wrangler@4.173.1 pages deploy docs/site/out --project-name useful-honesty-writeup \
+            --branch "$BRANCH" --commit-hash "$GITHUB_SHA" | tee deploy.log
+          url=$(grep -o 'https://[^ ]*pages.dev' deploy.log | tail -1)
+          echo "Deployed to $url (branch $BRANCH)" >> "$GITHUB_STEP_SUMMARY"
