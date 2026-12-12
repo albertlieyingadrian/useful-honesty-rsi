@@ -25,7 +25,7 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 5. How we measured honesty
 *Point to: the formula*
 
-> Our honesty score, J, is mistakes admitted, minus false alarms. A false alarm is saying "I'm wrong" when it's right.
+> Our honesty score, J, is the mistakes admitted ratio, minus the false alarms ratio. A false alarm is saying "I'm wrong" when it's right.
 
 ## Slide 6. What we compared
 *Point to: each row*
