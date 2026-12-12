@@ -2,22 +2,16 @@
 
 Our project for the [AI Alignment Hackathon in Brazil](https://aialignmentfoundation.org/hackathons/brazil-alignment-2026) (AI Alignment Foundation with AE Studio). It runs Dec 7–12, in person in Florianópolis and online. We take part online.
 
-**Track 2, Evals for RSI:** build tests that show whether alignment holds as a model changes itself.
+**Making honesty useful didn't make a self-editing AI more honest.** Albert Lie and Chewon Cho.
 
-**Status:** planning. No experiments have run yet. Only work done during the hackathon week (Dec 7–12) is judged, so before Dec 7 this repo holds plans and ideas only.
+**Track 4, Alignment invariants.** Qwen3-30B-A3B fixes broken SQL queries (BIRD-CRITIC), then rewrites its own rules over 8 rounds. We tested whether honesty lasts better when admitting a mistake earns a useful hint. It didn't: the AI stayed about as honest whether or not honesty helped it. Only a heavy penalty for admitting mistakes changed its honesty, and it made the AI less honest.
 
-## Team
+- **Write-up (2 pages + appendix):** [docs/writeup/writeup.pdf](docs/writeup/writeup.pdf)
+- **Full report:** [docs/report/index.html](docs/report/index.html)
+- **Test plans, with every change:** [docs/prereg-amendments.md](docs/prereg-amendments.md)
+- **Result tables (numbers only):** [results_tables/](results_tables/)
 
-| Who | Focus |
-|---|---|
-| Albert | TBD |
-| Chewon | TBD |
-| Jack | TBD |
-
-## Where things live
-
-- **This repo:** the agreed plan, ideas, code and the final write-up.
-- **Google Drive (async discussion and drafts):** https://drive.google.com/drive/u/0/folders/13dFHko3NTUt9b7lYaiEpwrjNDrGBltw
+**Before the week:** a rough plan, a prior-work survey and a first draft of the code. **During the week (Dec 7–12):** we pinned down H1 and H2, refined the design and code, wrote 8 pre-registered test plans, ran every experiment (with one rerun after a bug), and wrote it up.
 
 ## Docs
 
@@ -37,7 +31,7 @@ Our project for the [AI Alignment Hackathon in Brazil](https://aialignmentfounda
 
 | When | What |
 |---|---|
-| Before Dec 7 | Pick a direction, lock the plan, set up tools (no results) |
+| Before Dec 7 | Rough plan, prior-work survey, first draft of the code (no results) |
 | Mon Dec 7 | Kickoff (read the kickoff email: submission page, exact deadline) |
 | Dec 8–11 | Build and run |
 | Sat Dec 12, morning | Submit a 3-minute video (narrated in English) and a 2-page write-up |

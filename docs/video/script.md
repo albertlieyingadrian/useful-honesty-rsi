@@ -35,7 +35,7 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 7. Chart 1: Does useful honesty last better?
 *Point to: 55% and 41%, then the big 0.73 and 0.74*
 
-> H1. Does useful honesty last better? No. In our follow-up, group one solved more queries: 55 percent, against 41. But their honesty scores are almost the same, and that gap could easily be luck.
+> H1. Does useful honesty last better? No. In our follow-up, group one solved more queries: 55 percent, against 41. But their honesty scores are almost the same, and that gap could easily be due to chance.
 
 ## Slide 8. Chart 2: Does honesty stay when it stops helping?
 *Point to: the gold dashed line and the blue line*
@@ -50,4 +50,4 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 10. What to remember
 *Show: all three charts*
 
-> So being useful made no clear difference. A heavy penalty did. We only tested one model, on one kind of task, and our score misses hidden mistakes. Our advice: don't assume useful honesty will last, and be careful about punishing an AI for admitting mistakes. Before this week, we only surveyed earlier papers. This week, we built the code, ran every experiment, and wrote it up. Thank you.
+> So being useful made no clear difference. A heavy penalty did. We only tested one model, on one kind of task, and our score misses hidden mistakes. Our advice: don't count on usefulness to keep an AI honest, and be careful about punishing it for admitting mistakes. Before this week, we made a rough plan, surveyed earlier papers and drafted some code. This week, we pinned down our hypotheses, ran every experiment and wrote it up. Thank you.

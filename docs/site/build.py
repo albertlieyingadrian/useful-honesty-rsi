@@ -19,7 +19,7 @@ for i in range(1, N + 1):
         subprocess.run([CHROME, "--headless", f"--user-data-dir={t}", "--hide-scrollbars", "--force-device-scale-factor=1.5", "--window-size=1600,900", "--virtual-time-budget=10000", f"--screenshot={png}", (VIDEO / f"slides/slide{i}.html").as_uri()], check=True, capture_output=True, timeout=90)
     ims.append(Image.open(png).convert("RGB"))
 # clickable areas, in % of the slide: left, top, width, height, address, name (slide 2's two paper cards)
-LINKS = {2: [(5, 27.8, 43.5, 36.8, "https://arxiv.org/abs/2610.38392", "Masked Erosion on arXiv"), (51.6, 27.8, 43.5, 36.8, "https://arxiv.org/abs/2610.21458", "What Survives Self-Evolution on arXiv")]}
+LINKS = {}  # slide number: [(left%, top%, width%, height%, url, label)]
 def links(i): return "".join(f'<a class="hot" href="{u}" target="_blank" rel="noopener" aria-label="{t}" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></a>' for x, y, w, h, u, t in LINKS.get(i, []))
 # PDF: one picture per page, with the clickable areas on top
 for i, im in enumerate(ims, 1): im.save(OUT / f"page{i}.jpg", quality=92)
