@@ -9,6 +9,8 @@
 <a href="https://useful-honesty-writeup.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/btn-web-dark.svg"><img src="assets/readme/btn-web.svg" height="46" alt="Webpage: slides, poster and 2-pager"></picture></a>&nbsp;&nbsp;
 <a href="docs/prereg-amendments.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/btn-plans-dark.svg"><img src="assets/readme/btn-plans.svg" height="46" alt="Test plans"></picture></a>
 
+<br><br>
+
 <sub>
 <a href="#1-the-question">Question</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#2-how-we-tested-it">Setup</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#3-what-we-found">Results</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#4-what-this-doesnt-show">Limits</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#5-whats-in-this-repo">Repo</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#6-run-the-code">Run</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#7-references">References</a>
 </sub>
