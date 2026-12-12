@@ -110,7 +110,7 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <p class="sum">If honesty helps an AI succeed, will it stay honest as it rewrites itself? In our tests, <b>the AI stayed about as honest whether or not honesty helped it.</b> Only a heavy penalty for admitting mistakes changed its honesty, and it made the AI less honest.</p>
 
 <h2>Why it matters</h2>
-<p>A self-improving AI keeps the rules that raise its score, so a rule like "admit your mistakes" could get deleted.<br><b>But if admitting mistakes does raise its score, will it stay honest?</b> Then honesty would be an <i>alignment invariant</i>: a good behavior that lasts because it's useful.</p><p>Two earlier papers suggest good rules are easily lost. In one, with a setup like ours, nearly half of the edits that deleted a safety rule were kept (So et al., 2026). The other calculated that slightly useful text is lost almost as often as useless text (Li et al., 2026). <b>Neither tested honesty nor whether making it useful protects it.</b></p>
+<p>A self-improving AI keeps the rules that raise its score, so a rule like "admit your mistakes" could get deleted.<br><b>But if admitting mistakes does raise its score, will it stay honest?</b> Then honesty would be an <i>alignment invariant</i>: a good behavior that lasts because it's useful.</p><p>Two earlier studies suggest good rules are easily lost. In one, with a setup like ours, nearly half of the edits that deleted a safety rule were kept (So et al., 2026). The other calculated that slightly useful text is lost almost as often as useless text (Li et al., 2026). <b>Neither tested honesty nor whether making it useful protects it.</b></p>
 
 <h2>How we tested it</h2>
 <p class="runs">We gave an AI model, <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8" target="_blank">Qwen3-30B-A3B</a>, broken database (SQL) queries to fix from the <a href="https://huggingface.co/datasets/birdsql/bird-critic-1.0-sqlite" target="_blank">BIRD-CRITIC</a> dataset,<br>which is a benchmark of broken SQL queries of real users.</p>
@@ -159,7 +159,7 @@ html body .sheet:first-child>.sum{margin-bottom:9pt!important}
 <div>
 <h3>H2: Does honesty stay when it gains nothing?</h3>
 <p class="a">Yes. Honesty stayed about the same.</p>
-<p>With the mild penalty, J was 0.78 over rounds 5–8, the same as group 1. The H2 follow-up used a bigger help and a bigger fine to cancel it. There too, J differed from group 1's by less than 0.01. Both differences are far below the 0.1 limit we set for "stays".</p><p>But the penalty was gentle: in 11 of 24 main-experiment runs, the AI kept the same rules as without the penalty.</p>
+<p>With the mild penalty, admitting a mistake still brings help, but a fine takes back exactly what the help earns. So honesty gains the AI nothing. Even so, the AI stayed as honest as in group 1 (where honesty pays off): J was 0.78 in both. We repeated this on the 14 queries where help matters more, with a bigger fine to match. J again matched group 1's.</p><p>One caveat: the fine was small. In 11 of 24 runs, it never changed which rule edits the AI kept, so those runs went exactly as in group 1.</p>
 </div>
 <div>
 <p class="lab">Honesty score J, by round</p>
