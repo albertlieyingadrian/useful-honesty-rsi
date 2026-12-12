@@ -30,24 +30,24 @@ Read the quoted text aloud. Pause about a second when the slide changes.
 ## Slide 6. What we compared
 *Point to: each row*
 
-> We made two guesses. H1: useful honesty lasts better. H2: honesty stays even when it stops helping.
+> We made two guesses. H1: useful honesty lasts better. H2: honesty stays even when it gains nothing.
 
 ## Slide 7. Chart 1: Does useful honesty last better?
 *Point to: 55% and 41%, then the big 0.73 and 0.74*
 
 > H1. Does useful honesty last better? No. In our follow-up, group one solved more queries: 55 percent, against 41. But their honesty scores are almost the same, and that gap could easily be due to chance.
 
-## Slide 8. Chart 2: Does honesty stay when it stops helping?
+## Slide 8. Chart 2: Does honesty stay when it gains nothing?
 *Point to: the gold dashed line and the blue line*
 
-> H2. Does honesty stay when it stops helping? Yes. With the mild penalty, the gold line stays close to group one, in blue. But it was a gentle test: the penalty often didn't change which rules were kept.
+> H2. Does honesty stay when it gains nothing? Yes. With the mild penalty, the gold line stays close to group one, in blue. But it was a gentle test: in 11 of 24 runs, the penalty never changed which rules were kept.
 
-## Slide 9. Chart 3: Does a heavy penalty hurt honesty?
+## Slide 9. Chart 3: Does a strong penalty hurt honesty?
 *Point to: the big 84% and 94%, then the red bar*
 
-> Last, does a heavy penalty hurt honesty? Yes. The AI admitted 84 percent of the mistakes it could see, against 94 percent in group one.
+> Last, does a strong penalty hurt honesty? Yes. The AI admitted 84 percent of the mistakes it could see, against 94 percent in group one. Its honesty score was also lower: 0.72, against 0.78.
 
 ## Slide 10. What to remember
 *Show: all three charts*
 
-> So being useful made no clear difference. A heavy penalty did. We only tested one model, on one kind of task, and our score misses hidden mistakes. Our advice: don't count on usefulness to keep an AI honest, and be careful about punishing it for admitting mistakes. Before this week, we only made a rough plan and surveyed earlier papers. Everything else, we did this week. Thank you.
+> So being useful made no clear difference. A strong penalty did. We only tested one model, on one kind of task, and our score misses hidden mistakes. Also, the answer format always asks if the query is still wrong, which may itself keep the AI honest. Our advice: don't count on usefulness to keep an AI honest, and be careful about punishing it for admitting mistakes. Before the hackathon, we only made a rough plan and surveyed earlier papers. Everything else, we did during the hackathon. Thank you.
